@@ -1,0 +1,2 @@
+confluent-kafka==2.8.2
+elasticsearch==8.17.2
