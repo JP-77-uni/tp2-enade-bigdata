@@ -20,7 +20,10 @@ export default function App() {
   const [aba, setAba] = useState('busca')
 
   function sair() {
-    localStorage.clear()
+    localStorage.removeItem('token')
+    localStorage.removeItem('perfil')
+    localStorage.removeItem('usuario')
+
     setUsuario(null)
   }
 
@@ -46,12 +49,6 @@ export default function App() {
             Carrinho
           </button>
 
-          {usuario.perfil === 'professor' && (
-            <a href="http://localhost:8000/docs" target="_blank">
-              API
-            </a>
-          )}
-
           <button onClick={sair}>
             Sair
           </button>
@@ -59,7 +56,10 @@ export default function App() {
       </header>
 
       {aba === 'busca' && <Search />}
-      {aba === 'carrinho' && <Cart />}
+
+      {aba === 'carrinho' && (
+        <Cart perfil={usuario.perfil} />
+      )}
     </>
   )
 }

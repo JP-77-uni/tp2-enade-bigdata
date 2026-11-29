@@ -2,9 +2,27 @@ import hashlib
 import json
 import time
 
+from prometheus_client import Counter, Histogram
+
 from app.elastic import elastic, INDICE
 from app.redis_client import obter_cache, salvar_cache
-from prometheus_client import Counter, Histogram
+
+
+CACHE_HITS = Counter(
+    "enade_cache_hits_total",
+    "Consultas atendidas pelo Redis"
+)
+
+CACHE_MISSES = Counter(
+    "enade_cache_misses_total",
+    "Consultas que precisaram do Elasticsearch"
+)
+
+SEARCH_LATENCY = Histogram(
+    "enade_search_latency_seconds",
+    "Tempo de execução das pesquisas"
+)
+
 
 def construir_consulta(
     termo="",
@@ -25,8 +43,12 @@ def construir_consulta(
         ("tipo_questao", tipo_questao),
         ("competencias", competencia)
     ]:
-        if valor is not None:
-            filtros.append({"term": {campo: valor}})
+        if valor is not None and valor != "":
+            filtros.append({
+                "term": {
+                    campo: valor
+                }
+            })
 
     consulta = {
         "bool": {
@@ -43,7 +65,11 @@ def construir_consulta(
                         ]
                     }
                 }
-            ] if termo else [{"match_all": {}}]
+            ] if termo else [
+                {
+                    "match_all": {}
+                }
+            ]
         }
     }
 
@@ -56,25 +82,12 @@ def construir_consulta(
             "post_tags": ["</mark>"],
             "fields": {
                 "enunciado": {},
-                "texto_completo": {}
+                "texto_completo": {},
+                "texto_base": {}
             }
         }
     }
 
-CACHE_HITS = Counter(
-    "enade_cache_hits_total",
-    "Consultas atendidas pelo Redis"
-)
-
-CACHE_MISSES = Counter(
-    "enade_cache_misses_total",
-    "Consultas que precisaram do Elasticsearch"
-)
-
-SEARCH_LATENCY = Histogram(
-    "enade_search_latency_seconds",
-    "Tempo de execução das pesquisas"
-)
 
 def pesquisar(
     termo="",
@@ -89,11 +102,11 @@ def pesquisar(
 ):
     parametros = {
         "termo": termo,
-        "area": area,
-        "curso": curso,
+        "area": area or None,
+        "curso": curso or None,
         "ano": ano,
-        "tipo_questao": tipo_questao,
-        "competencia": competencia,
+        "tipo_questao": tipo_questao or None,
+        "competencia": competencia or None,
         "pagina": pagina,
         "tamanho": tamanho
     }
@@ -103,63 +116,75 @@ def pesquisar(
             parametros,
             sort_keys=True,
             ensure_ascii=False
-        ).encode()
+        ).encode("utf-8")
     ).hexdigest()
 
     inicio = time.perf_counter()
-    resposta = obter_cache(chave)
 
-    if resposta is None:
-        CACHE_MISSES.inc()
-    else:
-        CACHE_HITS.inc()
+    try:
+        resposta = obter_cache(chave)
 
-    if resposta is None:
-        consulta = construir_consulta(**parametros)
+        if resposta is None:
+            CACHE_MISSES.inc()
 
-        resultado = elastic.search(
-            index=INDICE,
-            **consulta
-        )
-
-        questoes = []
-
-        for item in resultado["hits"]["hits"]:
-            questao = item["_source"].copy()
-            questao["destaques"] = item.get(
-                "highlight",
-                {}
+            consulta = construir_consulta(
+                **parametros
             )
-            questoes.append(questao)
 
-        resposta = {
-            "total": resultado["hits"]["total"]["value"],
-            "pagina": pagina,
-            "tamanho": tamanho,
-            "questoes": questoes
+            resultado = elastic.search(
+                index=INDICE,
+                **consulta
+            )
+
+            questoes = []
+
+            for item in resultado["hits"]["hits"]:
+                questao = item["_source"].copy()
+
+                questao["id"] = item["_id"]
+
+                questao["destaques"] = item.get(
+                    "highlight",
+                    {}
+                )
+
+                questoes.append(questao)
+
+            resposta = {
+                "total": resultado["hits"]["total"]["value"],
+                "pagina": pagina,
+                "tamanho": tamanho,
+                "questoes": questoes
+            }
+
+            salvar_cache(
+                chave,
+                resposta
+            )
+
+            origem = "elasticsearch"
+
+        else:
+            CACHE_HITS.inc()
+            origem = "redis"
+
+        questoes_visiveis = []
+
+        for questao in resposta["questoes"]:
+            copia = questao.copy()
+
+            if perfil != "professor":
+                copia.pop("gabarito", None)
+
+            questoes_visiveis.append(copia)
+
+        return {
+            **resposta,
+            "questoes": questoes_visiveis,
+            "origem": origem
         }
 
-        salvar_cache(chave, resposta)
-        origem = "elasticsearch"
-    else:
-        origem = "redis"
-
-    questoes_visiveis = []
-
-    for questao in resposta["questoes"]:
-        copia = questao.copy()
-
-        if perfil != "professor":
-            copia.pop("gabarito", None)
-
-        questoes_visiveis.append(copia)
-
-    SEARCH_LATENCY.observe(
-    time.perf_counter() - inicio
-)
-
-    return {
-        **resposta,
-        "questoes": questoes_visiveis,
-        "origem": origem
-    }
+    finally:
+        SEARCH_LATENCY.observe(
+            time.perf_counter() - inicio
+        )

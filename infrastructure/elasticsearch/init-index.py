@@ -1,101 +1,45 @@
 import os
+import sys
 import time
 
 from elasticsearch import Elasticsearch
 
 
-url = os.getenv(
+ES_URL = os.getenv(
     "ELASTICSEARCH_URL",
-    "http://localhost:9200"
+    "http://elasticsearch:9200"
 )
 
-nome_indice = os.getenv(
-    "ELASTICSEARCH_INDEX",
-    "questoes-enade"
-)
 
-cliente = Elasticsearch(url)
+def verificar_elasticsearch():
+    elastic = Elasticsearch(
+        ES_URL,
+        request_timeout=10
+    )
 
-mapping = {
-    "settings": {
-        "number_of_shards": 1,
-        "number_of_replicas": 0,
-        "analysis": {
-            "filter": {
-                "stemmer_pt": {
-                    "type": "stemmer",
-                    "language": "brazilian"
-                },
-                "synonyms_pt": {
-                    "type": "synonym",
-                    "synonyms": [
-                        "ética, moral",
-                        "meio ambiente, ambiente",
-                        "sustentabilidade, desenvolvimento sustentável"
-                    ]
-                }
-            },
-            "analyzer": {
-                "portuguese_enade": {
-                    "tokenizer": "standard",
-                    "filter": [
-                        "lowercase",
-                        "asciifolding",
-                        "stemmer_pt",
-                        "synonyms_pt"
-                    ]
-                }
-            }
-        }
-    },
-    "mappings": {
-        "properties": {
-            "id": {"type": "keyword"},
-            "enunciado": {
-                "type": "text",
-                "analyzer": "portuguese_enade"
-            },
-            "texto_base": {
-                "type": "text",
-                "analyzer": "portuguese_enade"
-            },
-            "texto_completo": {
-                "type": "text",
-                "analyzer": "portuguese_enade"
-            },
-            "area": {"type": "keyword"},
-            "curso": {"type": "keyword"},
-            "ano": {"type": "integer"},
-            "tipo_prova": {"type": "keyword"},
-            "tipo_questao": {"type": "keyword"},
-            "anulada": {"type": "boolean"},
-            "gabarito": {"type": "keyword"},
-            "competencias": {"type": "keyword"},
-            "objetos_conhecimento": {"type": "keyword"},
-            "alternativas": {"type": "object"},
-            "formulas_latex": {"type": "text"},
-            "diagramas_mermaid": {"type": "text"},
-            "tabelas_markdown": {"type": "text"},
-            "pdf_origem": {"type": "keyword"},
-            "pagina_origem": {"type": "integer"}
-        }
-    }
-}
-
-
-for tentativa in range(20):
-    try:
-        if not cliente.indices.exists(index=nome_indice):
-            cliente.indices.create(
-                index=nome_indice,
-                **mapping
+    for tentativa in range(30):
+        try:
+            if elastic.ping():
+                print("Elasticsearch está disponível.")
+                elastic.close()
+                return
+        except Exception as erro:
+            print(
+                f"Elasticsearch indisponível ({tentativa + 1}/30): {erro}"
             )
 
-        print(f"Índice disponível: {nome_indice}")
-        break
+        time.sleep(5)
 
+    elastic.close()
+
+    raise RuntimeError(
+        "Não foi possível conectar ao Elasticsearch."
+    )
+
+
+if __name__ == "__main__":
+    try:
+        verificar_elasticsearch()
     except Exception as erro:
-        print(f"Tentativa {tentativa + 1}: {erro}")
-        time.sleep(3)
-else:
-    raise RuntimeError("Não foi possível inicializar o índice")
+        print(f"Erro: {erro}")
+        sys.exit(1)
