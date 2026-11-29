@@ -1,11 +1,19 @@
-
 import json
+import logging
 import os
 import time
 
-from confluent_kafka import Consumer, Producer
+import redis
+from confluent_kafka import Consumer, Producer, KafkaError, TopicPartition
 from elasticsearch import Elasticsearch
+from elasticsearch.exceptions import ConnectionError as ElasticsearchConnectionError
 
+logging.basicConfig(
+    level=os.getenv("LOG_LEVEL", "INFO"),
+    format="%(asctime)s %(levelname)s %(message)s"
+)
+
+logger = logging.getLogger(__name__)
 
 KAFKA_SERVERS = os.getenv(
     "KAFKA_BOOTSTRAP_SERVERS",
@@ -32,6 +40,11 @@ ES_URL = os.getenv(
     "http://elasticsearch:9200"
 )
 
+REDIS_URL = os.getenv(
+    "REDIS_URL",
+    "redis://redis:6379/0"
+)
+
 consumer = Consumer({
     "bootstrap.servers": KAFKA_SERVERS,
     "group.id": os.getenv(
@@ -40,7 +53,8 @@ consumer = Consumer({
     ),
     "auto.offset.reset": "earliest",
     "enable.auto.commit": False,
-    "max.poll.interval.ms": 300000
+    "enable.auto.offset.store": False,
+    "max.poll.interval.ms": 3600000,
 })
 
 producer = Producer({
@@ -49,11 +63,24 @@ producer = Producer({
     "acks": "all"
 })
 
-elastic = Elasticsearch(ES_URL)
+elastic = Elasticsearch(
+    ES_URL,
+    request_timeout=30,
+    max_retries=3,
+    retry_on_timeout=True
+)
+
+redis_client = redis.Redis.from_url(
+    REDIS_URL,
+    decode_responses=True,
+    socket_connect_timeout=5,
+    socket_timeout=5
+)
 
 
 def criar_indice():
     if elastic.indices.exists(index=INDEX):
+        logger.info("Índice %s já existe.", INDEX)
         return
 
     elastic.indices.create(
@@ -92,10 +119,12 @@ def criar_indice():
         },
         mappings={
             "properties": {
-                "id": {"type": "keyword"},
+                "id": {
+                    "type": "keyword"
+                },
                 "texto_base": {
                     "type": "text",
-                    "analyzer": "brazilian"
+                    "analyzer": "enade_pt"
                 },
                 "enunciado": {
                     "type": "text",
@@ -109,23 +138,76 @@ def criar_indice():
                     "type": "object",
                     "enabled": True
                 },
-                "gabarito": {"type": "keyword"},
-                "tipo_questao": {"type": "keyword"},
-                "anulada": {"type": "boolean"},
-                "area": {"type": "keyword"},
-                "curso": {"type": "keyword"},
-                "ano": {"type": "integer"},
-                "tipo_prova": {"type": "keyword"},
-                "objetos_conhecimento": {"type": "keyword"},
-                "competencias": {"type": "keyword"},
-                "formulas_latex": {"type": "text"},
-                "diagramas_mermaid": {"type": "text"},
-                "tabelas_markdown": {"type": "text"},
-                "pdf_origem": {"type": "keyword"},
-                "pagina_origem": {"type": "integer"}
+                "gabarito": {
+                    "type": "keyword"
+                },
+                "tipo_questao": {
+                    "type": "keyword"
+                },
+                "anulada": {
+                    "type": "boolean"
+                },
+                "area": {
+                    "type": "keyword"
+                },
+                "curso": {
+                    "type": "keyword"
+                },
+                "ano": {
+                    "type": "integer"
+                },
+                "tipo_prova": {
+                    "type": "keyword"
+                },
+                "objetos_conhecimento": {
+                    "type": "keyword"
+                },
+                "competencias": {
+                    "type": "keyword"
+                },
+                "formulas_latex": {
+                    "type": "text"
+                },
+                "diagramas_mermaid": {
+                    "type": "text"
+                },
+                "tabelas_markdown": {
+                    "type": "text"
+                },
+                "pdf_origem": {
+                    "type": "keyword"
+                },
+                "pagina_origem": {
+                    "type": "integer"
+                }
             }
         }
     )
+
+    logger.info("Índice %s criado.", INDEX)
+
+
+def invalidar_cache():
+    try:
+        chaves = list(
+            redis_client.scan_iter(
+                match="busca:*",
+                count=100
+            )
+        )
+
+        if chaves:
+            redis_client.delete(*chaves)
+            logger.info(
+                "Cache invalidado: %s chave(s) removida(s).",
+                len(chaves)
+            )
+
+    except redis.RedisError as erro:
+        logger.exception(
+            "Não foi possível invalidar o cache: %s",
+            erro
+        )
 
 
 def enviar_dlq(mensagem, erro):
@@ -135,28 +217,65 @@ def enviar_dlq(mensagem, erro):
         "timestamp": time.time()
     }
 
+    entregue = []
+
+    def confirmar(err, msg):
+        if err is not None:
+            entregue.append(str(err))
+        else:
+            entregue.append(None)
+
     producer.produce(
-        DLQ,
-        key=str(time.time()).encode(),
+        topic=DLQ,
+        key=str(time.time()).encode("utf-8"),
         value=json.dumps(
             registro,
             ensure_ascii=False
-        ).encode()
+        ).encode("utf-8"),
+        callback=confirmar
     )
 
-    producer.flush(30)
+    restante = producer.flush(30)
+
+    if restante > 0:
+        raise RuntimeError(
+            "Tempo esgotado ao publicar mensagem na DLQ."
+        )
+
+    if not entregue or entregue[0] is not None:
+        detalhe = entregue[0] if entregue else "Sem confirmação de entrega."
+        raise RuntimeError(
+            f"Falha ao publicar mensagem na DLQ: {detalhe}"
+        )
 
 
-def processar(mensagem):
-    dados = json.loads(mensagem.value().decode("utf-8"))
+def validar_mensagem(mensagem):
+    try:
+        dados = json.loads(
+            mensagem.value().decode("utf-8")
+        )
+    except (UnicodeDecodeError, json.JSONDecodeError) as erro:
+        raise ValueError(
+            f"Mensagem não contém JSON válido: {erro}"
+        ) from erro
 
     if not isinstance(dados, dict):
-        raise ValueError("Documento deve ser um objeto JSON")
+        raise ValueError(
+            "O documento precisa ser um objeto JSON."
+        )
 
     identificador = dados.get("id")
 
     if not identificador:
-        raise ValueError("Documento sem identificador")
+        raise ValueError(
+            "Documento sem identificador."
+        )
+
+    return dados
+
+
+def processar_documento(dados):
+    identificador = str(dados["id"])
 
     elastic.index(
         index=INDEX,
@@ -164,19 +283,67 @@ def processar(mensagem):
         document=dados
     )
 
+    invalidar_cache()
+
+    return identificador
+
+
+def confirmar_offset(mensagem):
+    consumer.commit(
+        message=mensagem,
+        asynchronous=False
+    )
+
+
+def aguardar_elasticsearch():
+    while True:
+        try:
+            if elastic.ping():
+                logger.info(
+                    "Conexão com Elasticsearch estabelecida."
+                )
+                return
+        except Exception as erro:
+            logger.warning(
+                "Elasticsearch indisponível: %s",
+                erro
+            )
+
+        time.sleep(5)
+
 
 def iniciar():
+    aguardar_elasticsearch()
+
     while True:
         try:
             criar_indice()
             break
         except Exception as erro:
-            print(f"Elasticsearch indisponível: {erro}")
+            logger.exception(
+                "Não foi possível criar/verificar o índice: %s",
+                erro
+            )
+            time.sleep(5)
+
+    while True:
+        try:
+            redis_client.ping()
+            logger.info("Conexão com Redis estabelecida.")
+            break
+        except redis.RedisError as erro:
+            logger.warning(
+                "Redis indisponível: %s",
+                erro
+            )
             time.sleep(5)
 
     consumer.subscribe([TOPIC])
 
-    print("Consumidor Kafka iniciado.")
+    logger.info(
+        "Consumidor Kafka iniciado. Tópico: %s",
+        TOPIC
+    )
 
     try:
         while True:
@@ -186,23 +353,23 @@ def iniciar():
                 continue
 
             if mensagem.error():
-                print(f"Erro Kafka: {mensagem.error()}")
+                if mensagem.error().code() == KafkaError._PARTITION_EOF:
+                    continue
+
+                logger.error(
+                    "Erro recebido do Kafka: %s",
+                    mensagem.error()
+                )
                 continue
 
             try:
-                processar(mensagem)
-                consumer.commit(
-                    message=mensagem,
-                    asynchronous=False
-                )
+                dados = validar_mensagem(mensagem)
 
-                print(
-                    f"Documento indexado: "
-                    f"{mensagem.key().decode() if mensagem.key() else 'sem chave'}"
+            except ValueError as erro:
+                logger.error(
+                    "Mensagem inválida: %s",
+                    erro
                 )
-
-            except Exception as erro:
-                print(f"Falha no processamento: {erro}")
 
                 try:
                     enviar_dlq(
@@ -213,16 +380,66 @@ def iniciar():
                         erro
                     )
 
-                    consumer.commit(
-                        message=mensagem,
-                        asynchronous=False
+                    confirmar_offset(mensagem)
+
+                    logger.info(
+                        "Mensagem inválida encaminhada para DLQ."
                     )
 
                 except Exception as erro_dlq:
-                    print(f"Falha na DLQ: {erro_dlq}")
+                    logger.exception(
+                        "Falha ao encaminhar mensagem para DLQ: %s",
+                        erro_dlq
+                    )
+
+                continue
+
+            identificador = str(dados["id"])
+            particao = mensagem.partition()
+            topico = mensagem.topic()
+
+            particoes_pausadas = consumer.assignment()
+            consumer.pause(particoes_pausadas)
+
+            intervalo = 2
+
+            try:
+                while True:
+                    try:
+                        processar_documento(dados)
+                        confirmar_offset(mensagem)
+
+                        logger.info(
+                            "Documento %s indexado e confirmado.",
+                            identificador
+                        )
+                        break
+
+                    except Exception as erro:
+                        logger.exception(
+                            "Falha ao indexar documento %s: %s",
+                            identificador,
+                            erro
+                        )
+
+                        consumer.poll(0)
+
+                        time.sleep(intervalo)
+                        intervalo = min(
+                            intervalo * 2,
+                            60
+                        )
+
+            finally:
+                consumer.resume(particoes_pausadas)
+
+    except KeyboardInterrupt:
+        logger.info("Encerramento solicitado.")
 
     finally:
         consumer.close()
+        elastic.close()
+        redis_client.close()
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-from unittest.mock import patch
+import pytest
 
 from fastapi import HTTPException
 
@@ -11,7 +11,9 @@ def test_professor_autorizado():
         "perfil": "professor"
     }
 
-    assert exigir_professor(usuario) == usuario
+    resultado = exigir_professor(usuario)
+
+    assert resultado == usuario
 
 
 def test_estudante_bloqueado():
@@ -20,8 +22,19 @@ def test_estudante_bloqueado():
         "perfil": "estudante"
     }
 
-    try:
+    with pytest.raises(HTTPException) as erro:
         exigir_professor(usuario)
-        assert False
-    except HTTPException as erro:
-        assert erro.status_code == 403
+
+    assert erro.value.status_code == 403
+
+
+def test_perfil_invalido_bloqueado():
+    usuario = {
+        "usuario": "visitante",
+        "perfil": "visitante"
+    }
+
+    with pytest.raises(HTTPException) as erro:
+        exigir_professor(usuario)
+
+    assert erro.value.status_code == 403

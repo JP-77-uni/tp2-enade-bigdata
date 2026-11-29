@@ -27,6 +27,22 @@ services:
       timeout: 10s
       retries: 10
 
+  kafka-init:
+    image: python:3.11-slim
+    container_name: enade-kafka-init
+    working_dir: /app
+    volumes:
+      - ./infrastructure/kafka:/app/infrastructure/kafka:ro
+    command: >
+      sh -c "pip install --no-cache-dir confluent-kafka==2.8.2 &&
+      python infrastructure/kafka/init-topics.py"
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    depends_on:
+      kafka:
+        condition: service_healthy
+    restart: "no"
+
   elasticsearch:
     image: docker.elastic.co/elasticsearch/elasticsearch:8.17.3
     container_name: enade-elasticsearch
@@ -71,27 +87,31 @@ services:
     volumes:
       - ldap_data:/var/lib/ldap
       - ldap_config:/etc/ldap/slapd.d
-      - ./infrastructure/ldap/users.ldif:/container/service/slapd/assets/config/bootstrap/ldif/custom/users.ldif:ro
 
   backend:
     build:
       context: ./backend
+      dockerfile: app/Dockerfile
     container_name: enade-api
     env_file:
       - .env
+    environment:
+      PYTHONPATH: /app
     ports:
-      - "8000:8000"
+      - "8001:8000"
     volumes:
       - ./data:/app/data
+      - ./tests:/app/tests:ro
     depends_on:
-      kafka:
-        condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
       elasticsearch:
         condition: service_healthy
       redis:
         condition: service_healthy
       openldap:
         condition: service_started
+    restart: unless-stopped
 
   worker:
     build:
@@ -100,9 +120,11 @@ services:
     env_file:
       - .env
     depends_on:
-      kafka:
-        condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
       elasticsearch:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     restart: unless-stopped
 
@@ -111,9 +133,10 @@ services:
       context: ./frontend
     container_name: enade-frontend
     ports:
-      - "5173:80"
+      - "5174:80"
     depends_on:
       - backend
+    restart: unless-stopped
 
 volumes:
   kafka_data:

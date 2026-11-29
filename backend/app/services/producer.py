@@ -1,4 +1,5 @@
 import json
+import time
 
 from confluent_kafka import Producer
 
@@ -7,6 +8,8 @@ from app.config import (
     KAFKA_QUESTION_TOPIC
 )
 
+
+erros_publicacao = []
 
 producer = Producer({
     "bootstrap.servers": KAFKA_BOOTSTRAP_SERVERS,
@@ -17,24 +20,54 @@ producer = Producer({
 })
 
 
+def confirmar_entrega(erro, mensagem):
+    if erro:
+        erros_publicacao.append(str(erro))
+
+
 def publicar_questao(questao):
     identificador = questao["id"]
 
-    producer.produce(
-        KAFKA_QUESTION_TOPIC,
-        key=identificador.encode(),
-        value=json.dumps(
-            questao,
-            ensure_ascii=False
-        ).encode(),
-        on_delivery=lambda erro, mensagem: (
-            print(f"Falha na publicação: {erro}")
-            if erro else None
-        )
-    )
+    valor = json.dumps(
+        questao,
+        ensure_ascii=False
+    ).encode("utf-8")
 
-    producer.poll(0)
+    inicio = time.monotonic()
+
+    while True:
+        try:
+            producer.produce(
+                KAFKA_QUESTION_TOPIC,
+                key=identificador.encode("utf-8"),
+                value=valor,
+                on_delivery=confirmar_entrega
+            )
+
+            producer.poll(0)
+            return
+
+        except BufferError:
+            producer.poll(0.5)
+
+            if time.monotonic() - inicio > 30:
+                raise TimeoutError(
+                    "Tempo excedido ao publicar mensagem no Kafka"
+                )
 
 
 def finalizar_publicacao():
-    producer.flush(30)
+    pendentes = producer.flush(30)
+
+    if pendentes:
+        raise TimeoutError(
+            f"{pendentes} mensagens não foram confirmadas pelo Kafka"
+        )
+
+    if erros_publicacao:
+        erros = "; ".join(erros_publicacao)
+        erros_publicacao.clear()
+
+        raise RuntimeError(
+            f"Falha na publicação Kafka: {erros}"
+        )

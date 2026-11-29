@@ -1,4 +1,5 @@
 import { useState } from 'react'
+
 import {
   pesquisarQuestões,
   adicionarCarrinho
@@ -6,6 +7,7 @@ import {
 
 import Filters from './Filters'
 import QuestionCard from './QuestionCard'
+
 
 export default function Search() {
   const [filtros, setFiltros] = useState({
@@ -20,27 +22,49 @@ export default function Search() {
   const [resultado, setResultado] = useState(null)
   const [pagina, setPagina] = useState(1)
   const [erro, setErro] = useState('')
+  const [carregando, setCarregando] = useState(false)
 
-  async function pesquisar() {
+  async function pesquisar(paginaSolicitada = 1) {
     try {
       setErro('')
+      setCarregando(true)
+
+      const parametros = Object.fromEntries(
+        Object.entries(filtros).filter(
+          ([, valor]) => valor !== ''
+        )
+      )
 
       const resposta = await pesquisarQuestões({
-        ...filtros,
-        ano: filtros.ano || undefined,
-        pagina,
+        ...parametros,
+        pagina: paginaSolicitada,
         tamanho: 10
       })
 
+      setPagina(paginaSolicitada)
       setResultado(resposta)
+
     } catch {
       setErro('Não foi possível realizar a pesquisa.')
+    } finally {
+      setCarregando(false)
     }
   }
 
   async function adicionar(id) {
-    await adicionarCarrinho(id)
-    alert('Questão adicionada ao carrinho.')
+    try {
+      await adicionarCarrinho(id)
+      alert('Questão adicionada ao carrinho.')
+    } catch {
+      setErro('Não foi possível adicionar a questão ao carrinho.')
+    }
+  }
+
+  function alterarFiltro(campo, valor) {
+    setFiltros(atual => ({
+      ...atual,
+      [campo]: valor
+    }))
   }
 
   return (
@@ -56,18 +80,20 @@ export default function Search() {
         <div className="search-bar">
           <input
             value={filtros.termo}
-            onChange={e => setFiltros({
-              ...filtros,
-              termo: e.target.value
-            })}
+            onChange={e => alterarFiltro('termo', e.target.value)}
+            onKeyDown={e => {
+              if (e.key === 'Enter') {
+                pesquisar(1)
+              }
+            }}
             placeholder="Pesquise por assunto, competência ou palavra-chave"
           />
 
-          <button onClick={() => {
-            setPagina(1)
-            pesquisar()
-          }}>
-            Pesquisar
+          <button
+            disabled={carregando}
+            onClick={() => pesquisar(1)}
+          >
+            {carregando ? 'Pesquisando...' : 'Pesquisar'}
           </button>
         </div>
 
@@ -83,6 +109,10 @@ export default function Search() {
               Fonte: {resultado.origem}
             </p>
 
+            {resultado.questoes.length === 0 && (
+              <p>Nenhuma questão encontrada.</p>
+            )}
+
             {resultado.questoes.map(questao => (
               <QuestionCard
                 key={questao.id}
@@ -93,20 +123,8 @@ export default function Search() {
 
             <div className="pagination">
               <button
-                disabled={pagina <= 1}
-                onClick={async () => {
-                  const novaPagina = pagina - 1
-                  setPagina(novaPagina)
-
-                  const resposta = await pesquisarQuestões({
-                    ...filtros,
-                    ano: filtros.ano || undefined,
-                    pagina: novaPagina,
-                    tamanho: 10
-                  })
-
-                  setResultado(resposta)
-                }}
+                disabled={pagina <= 1 || carregando}
+                onClick={() => pesquisar(pagina - 1)}
               >
                 Anterior
               </button>
@@ -114,20 +132,11 @@ export default function Search() {
               <span>Página {pagina}</span>
 
               <button
-                disabled={resultado.questoes.length < 10}
-                onClick={async () => {
-                  const novaPagina = pagina + 1
-                  setPagina(novaPagina)
-
-                  const resposta = await pesquisarQuestões({
-                    ...filtros,
-                    ano: filtros.ano || undefined,
-                    pagina: novaPagina,
-                    tamanho: 10
-                  })
-
-                  setResultado(resposta)
-                }}
+                disabled={
+                  carregando ||
+                  pagina * resultado.tamanho >= resultado.total
+                }
+                onClick={() => pesquisar(pagina + 1)}
               >
                 Próxima
               </button>

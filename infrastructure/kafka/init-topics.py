@@ -1,22 +1,17 @@
 import os
+import sys
 import time
 
-from confluent_kafka.admin import (
-    AdminClient,
-    NewTopic
-)
+from confluent_kafka.admin import AdminClient, NewTopic
+from confluent_kafka import KafkaException
 
 
-servidores = os.getenv(
+BOOTSTRAP_SERVERS = os.getenv(
     "KAFKA_BOOTSTRAP_SERVERS",
-    "localhost:9092"
+    "kafka:9092"
 )
 
-admin = AdminClient({
-    "bootstrap.servers": servidores
-})
-
-topicos = [
+TOPICS = [
     NewTopic(
         "questoes-enade",
         num_partitions=3,
@@ -29,19 +24,64 @@ topicos = [
     )
 ]
 
-for tentativa in range(20):
+
+def criar_topicos():
+    admin = AdminClient({
+        "bootstrap.servers": BOOTSTRAP_SERVERS
+    })
+
+    for tentativa in range(30):
+        try:
+            existentes = set(
+                admin.list_topics(timeout=10).topics.keys()
+            )
+            break
+        except KafkaException as erro:
+            print(
+                f"Kafka ainda indisponível ({tentativa + 1}/30): {erro}"
+            )
+            time.sleep(5)
+    else:
+        raise RuntimeError(
+            "Não foi possível conectar ao Kafka."
+        )
+
+    novos = [
+        topico
+        for topico in TOPICS
+        if topico.topic not in existentes
+    ]
+
+    if not novos:
+        print("Todos os tópicos já existem.")
+        return
+
+    resultados = admin.create_topics(
+        novos,
+        request_timeout=30
+    )
+
+    falhas = []
+
+    for nome, futuro in resultados.items():
+        try:
+            futuro.result()
+            print(f"Tópico criado: {nome}")
+        except Exception as erro:
+            if "Topic already exists" in str(erro):
+                print(f"Tópico já existente: {nome}")
+            else:
+                falhas.append(f"{nome}: {erro}")
+
+    if falhas:
+        raise RuntimeError(
+            "Falha ao criar tópicos: " + "; ".join(falhas)
+        )
+
+
+if __name__ == "__main__":
     try:
-        resultados = admin.create_topics(topicos)
-
-        for nome, futuro in resultados.items():
-            try:
-                futuro.result()
-                print(f"Tópico criado: {nome}")
-            except Exception as erro:
-                print(f"{nome}: {erro}")
-
-        break
-
+        criar_topicos()
     except Exception as erro:
-        print(f"Tentativa {tentativa + 1}: {erro}")
-        time.sleep(3)
+        print(f"Erro na inicialização dos tópicos: {erro}")
+        sys.exit(1)
