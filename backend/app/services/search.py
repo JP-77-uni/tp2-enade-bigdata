@@ -113,7 +113,10 @@ def pesquisar(
 
     chave = "busca:" + hashlib.sha256(
         json.dumps(
-            parametros,
+            {
+                "parametros": parametros,
+                "perfil": perfil
+            },
             sort_keys=True,
             ensure_ascii=False
         ).encode("utf-8")
