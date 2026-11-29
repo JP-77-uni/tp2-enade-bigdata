@@ -80,13 +80,20 @@ services:
     environment:
       LDAP_ORGANISATION: ENADE
       LDAP_DOMAIN: enade.local
-      LDAP_ADMIN_PASSWORD: ${LDAP_ADMIN_PASSWORD}
+      LDAP_ADMIN_PASSWORD: ${LDAP_ADMIN_PASSWORD:?Defina LDAP_ADMIN_PASSWORD no arquivo .env}
       LDAP_TLS: "false"
-    ports:
-      - "389:389"
     volumes:
       - ldap_data:/var/lib/ldap
       - ldap_config:/etc/ldap/slapd.d
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'ldapwhoami -x -H ldap://localhost -D "cn=admin,dc=enade,dc=local" -w "$$LDAP_ADMIN_PASSWORD" >/dev/null 2>&1'
+      interval: 10s
+      timeout: 5s
+      retries: 15
+    ports:
+      - "389:389"
 
   backend:
     build:
@@ -110,7 +117,7 @@ services:
       redis:
         condition: service_healthy
       openldap:
-        condition: service_started
+        condition: service_healthy
     restart: unless-stopped
 
   worker:
