@@ -1,12 +1,12 @@
-import json
+﻿import json
 import logging
 import os
 import time
 
 import redis
-from confluent_kafka import Consumer, Producer, KafkaError, TopicPartition
-from elasticsearch import Elasticsearch
-from elasticsearch.exceptions import ConnectionError as ElasticsearchConnectionError
+from confluent_kafka import Consumer, Producer, KafkaError
+from elastic_auth import criar_cliente_elasticsearch
+
 
 logging.basicConfig(
     level=os.getenv("LOG_LEVEL", "INFO"),
@@ -37,7 +37,7 @@ INDEX = os.getenv(
 
 ES_URL = os.getenv(
     "ELASTICSEARCH_URL",
-    "http://elasticsearch:9200"
+    "http://elasticsearch-gateway:8080"
 )
 
 REDIS_URL = os.getenv(
@@ -45,8 +45,26 @@ REDIS_URL = os.getenv(
     "redis://redis:6379/0"
 )
 
+KERBEROS_PRINCIPAL = os.getenv(
+    "KERBEROS_WORKER_PRINCIPAL",
+    "worker/worker@ENADE.LOCAL"
+)
+
+KAFKA_SECURITY_CONFIG = {
+    "security.protocol": "SASL_PLAINTEXT",
+    "sasl.mechanism": "GSSAPI",
+    "sasl.kerberos.service.name": "kafka",
+    "sasl.kerberos.principal": KERBEROS_PRINCIPAL,
+    "sasl.kerberos.keytab": "/etc/security/keytabs/worker.keytab"
+}
+
+MAX_TENTATIVAS = 5
+INTERVALO_INICIAL = 2
+INTERVALO_MAXIMO = 60
+
 consumer = Consumer({
     "bootstrap.servers": KAFKA_SERVERS,
+    **KAFKA_SECURITY_CONFIG,
     "group.id": os.getenv(
         "KAFKA_GROUP_ID",
         "elasticsearch-indexer"
@@ -54,16 +72,18 @@ consumer = Consumer({
     "auto.offset.reset": "earliest",
     "enable.auto.commit": False,
     "enable.auto.offset.store": False,
-    "max.poll.interval.ms": 3600000,
+    "max.poll.interval.ms": 3600000
 })
 
 producer = Producer({
     "bootstrap.servers": KAFKA_SERVERS,
+    **KAFKA_SECURITY_CONFIG,
     "enable.idempotence": True,
-    "acks": "all"
+    "acks": "all",
+    "retries": 10
 })
 
-elastic = Elasticsearch(
+elastic = criar_cliente_elasticsearch(
     ES_URL,
     request_timeout=30,
     max_retries=3,
@@ -78,115 +98,6 @@ redis_client = redis.Redis.from_url(
 )
 
 
-def criar_indice():
-    if elastic.indices.exists(index=INDEX):
-        logger.info("Índice %s já existe.", INDEX)
-        return
-
-    elastic.indices.create(
-        index=INDEX,
-        settings={
-            "number_of_shards": 1,
-            "number_of_replicas": 0,
-            "analysis": {
-                "filter": {
-                    "stemmer_pt": {
-                        "type": "stemmer",
-                        "language": "brazilian"
-                    },
-                    "synonyms_pt": {
-                        "type": "synonym",
-                        "synonyms": [
-                            "ética, moral",
-                            "meio ambiente, ambiente",
-                            "sustentabilidade, desenvolvimento sustentável"
-                        ]
-                    }
-                },
-                "analyzer": {
-                    "enade_pt": {
-                        "type": "custom",
-                        "tokenizer": "standard",
-                        "filter": [
-                            "lowercase",
-                            "asciifolding",
-                            "stemmer_pt",
-                            "synonyms_pt"
-                        ]
-                    }
-                }
-            }
-        },
-        mappings={
-            "properties": {
-                "id": {
-                    "type": "keyword"
-                },
-                "texto_base": {
-                    "type": "text",
-                    "analyzer": "enade_pt"
-                },
-                "enunciado": {
-                    "type": "text",
-                    "analyzer": "enade_pt"
-                },
-                "texto_completo": {
-                    "type": "text",
-                    "analyzer": "enade_pt"
-                },
-                "alternativas": {
-                    "type": "object",
-                    "enabled": True
-                },
-                "gabarito": {
-                    "type": "keyword"
-                },
-                "tipo_questao": {
-                    "type": "keyword"
-                },
-                "anulada": {
-                    "type": "boolean"
-                },
-                "area": {
-                    "type": "keyword"
-                },
-                "curso": {
-                    "type": "keyword"
-                },
-                "ano": {
-                    "type": "integer"
-                },
-                "tipo_prova": {
-                    "type": "keyword"
-                },
-                "objetos_conhecimento": {
-                    "type": "keyword"
-                },
-                "competencias": {
-                    "type": "keyword"
-                },
-                "formulas_latex": {
-                    "type": "text"
-                },
-                "diagramas_mermaid": {
-                    "type": "text"
-                },
-                "tabelas_markdown": {
-                    "type": "text"
-                },
-                "pdf_origem": {
-                    "type": "keyword"
-                },
-                "pagina_origem": {
-                    "type": "integer"
-                }
-            }
-        }
-    )
-
-    logger.info("Índice %s criado.", INDEX)
-
-
 def invalidar_cache():
     try:
         chaves = list(
@@ -198,6 +109,7 @@ def invalidar_cache():
 
         if chaves:
             redis_client.delete(*chaves)
+
             logger.info(
                 "Cache invalidado: %s chave(s) removida(s).",
                 len(chaves)
@@ -212,7 +124,13 @@ def invalidar_cache():
 
 def enviar_dlq(mensagem, erro):
     registro = {
-        "mensagem_original": mensagem,
+        "mensagem_original": mensagem.value().decode(
+            "utf-8",
+            errors="replace"
+        ),
+        "topico_origem": mensagem.topic(),
+        "particao_origem": mensagem.partition(),
+        "offset_origem": mensagem.offset(),
         "erro": str(erro),
         "timestamp": time.time()
     }
@@ -220,14 +138,19 @@ def enviar_dlq(mensagem, erro):
     entregue = []
 
     def confirmar(err, msg):
-        if err is not None:
-            entregue.append(str(err))
-        else:
-            entregue.append(None)
+        entregue.append(
+            str(err) if err is not None else None
+        )
+
+    chave = (
+        f"{mensagem.topic()}-"
+        f"{mensagem.partition()}-"
+        f"{mensagem.offset()}"
+    )
 
     producer.produce(
         topic=DLQ,
-        key=str(time.time()).encode("utf-8"),
+        key=chave.encode("utf-8"),
         value=json.dumps(
             registro,
             ensure_ascii=False
@@ -243,17 +166,30 @@ def enviar_dlq(mensagem, erro):
         )
 
     if not entregue or entregue[0] is not None:
-        detalhe = entregue[0] if entregue else "Sem confirmação de entrega."
+        detalhe = (
+            entregue[0]
+            if entregue
+            else "Sem confirmação de entrega."
+        )
+
         raise RuntimeError(
             f"Falha ao publicar mensagem na DLQ: {detalhe}"
         )
+
+    logger.info(
+        "Mensagem publicada na DLQ. Tópico: %s, partição: %s, offset: %s.",
+        mensagem.topic(),
+        mensagem.partition(),
+        mensagem.offset()
+    )
 
 
 def validar_mensagem(mensagem):
     try:
         dados = json.loads(
-            mensagem.value().decode("utf-8")
+            mensagem.value().decode("utf-8-sig")
         )
+
     except (UnicodeDecodeError, json.JSONDecodeError) as erro:
         raise ValueError(
             f"Mensagem não contém JSON válido: {erro}"
@@ -264,9 +200,7 @@ def validar_mensagem(mensagem):
             "O documento precisa ser um objeto JSON."
         )
 
-    identificador = dados.get("id")
-
-    if not identificador:
+    if not dados.get("id"):
         raise ValueError(
             "Documento sem identificador."
         )
@@ -289,10 +223,21 @@ def processar_documento(dados):
 
 
 def confirmar_offset(mensagem):
-    consumer.commit(
+    resultado = consumer.commit(
         message=mensagem,
         asynchronous=False
     )
+
+    if resultado is None:
+        raise RuntimeError(
+            "Kafka não retornou confirmação do commit."
+        )
+
+    for particao in resultado:
+        if particao.error is not None:
+            raise RuntimeError(
+                f"Falha ao confirmar offset: {particao.error}"
+            )
 
 
 def aguardar_elasticsearch():
@@ -303,6 +248,7 @@ def aguardar_elasticsearch():
                     "Conexão com Elasticsearch estabelecida."
                 )
                 return
+
         except Exception as erro:
             logger.warning(
                 "Elasticsearch indisponível: %s",
@@ -312,37 +258,103 @@ def aguardar_elasticsearch():
         time.sleep(5)
 
 
-def iniciar():
-    aguardar_elasticsearch()
-
-    while True:
-        try:
-            criar_indice()
-            break
-        except Exception as erro:
-            logger.exception(
-                "Não foi possível criar/verificar o índice: %s",
-                erro
-            )
-            time.sleep(5)
-
+def aguardar_redis():
     while True:
         try:
             redis_client.ping()
-            logger.info("Conexão com Redis estabelecida.")
-            break
+
+            logger.info(
+                "Conexão com Redis estabelecida."
+            )
+
+            return
+
         except redis.RedisError as erro:
             logger.warning(
                 "Redis indisponível: %s",
                 erro
             )
+
             time.sleep(5)
+
+
+def processar_mensagem_invalida(mensagem, erro):
+    enviar_dlq(mensagem, erro)
+    confirmar_offset(mensagem)
+
+    logger.warning(
+        "Mensagem inválida encaminhada à DLQ e offset confirmado."
+    )
+
+
+def processar_com_retentativas(mensagem, dados):
+    identificador = str(dados["id"])
+    intervalo = INTERVALO_INICIAL
+    ultimo_erro = None
+    processado = False
+
+    for tentativa in range(1, MAX_TENTATIVAS + 1):
+        try:
+            processar_documento(dados)
+
+            processado = True
+
+            break
+
+        except Exception as erro:
+            ultimo_erro = erro
+
+            logger.exception(
+                "Falha na tentativa %s/%s ao indexar documento %s: %s",
+                tentativa,
+                MAX_TENTATIVAS,
+                identificador,
+                erro
+            )
+
+            if tentativa < MAX_TENTATIVAS:
+                consumer.poll(0)
+                time.sleep(intervalo)
+
+                intervalo = min(
+                    intervalo * 2,
+                    INTERVALO_MAXIMO
+                )
+
+    if processado:
+        confirmar_offset(mensagem)
+
+        logger.info(
+            "Documento %s indexado e confirmado.",
+            identificador
+        )
+
+        return
+
+    logger.error(
+        "Limite de tentativas atingido para o documento %s.",
+        identificador
+    )
+
+    enviar_dlq(mensagem, ultimo_erro)
+    confirmar_offset(mensagem)
+
+    logger.warning(
+        "Documento %s encaminhado à DLQ e offset confirmado.",
+        identificador
+    )
+
+
+def iniciar():
+    aguardar_elasticsearch()
+    aguardar_redis()
 
     consumer.subscribe([TOPIC])
 
     logger.info(
-        "Consumidor Kafka iniciado. Tópico: %s",
-        TOPIC
+        "Consumidor iniciado. Tópico: %s. DLQ: %s.",
+        TOPIC,
+        DLQ
     )
 
     try:
@@ -360,6 +372,7 @@ def iniciar():
                     "Erro recebido do Kafka: %s",
                     mensagem.error()
                 )
+
                 continue
 
             try:
@@ -367,74 +380,53 @@ def iniciar():
 
             except ValueError as erro:
                 logger.error(
-                    "Mensagem inválida: %s",
+                    "Mensagem inválida recebida: %s",
                     erro
                 )
 
                 try:
-                    enviar_dlq(
-                        mensagem.value().decode(
-                            "utf-8",
-                            errors="replace"
-                        ),
+                    processar_mensagem_invalida(
+                        mensagem,
                         erro
                     )
 
-                    confirmar_offset(mensagem)
-
-                    logger.info(
-                        "Mensagem inválida encaminhada para DLQ."
-                    )
-
-                except Exception as erro_dlq:
+                except Exception:
                     logger.exception(
-                        "Falha ao encaminhar mensagem para DLQ: %s",
-                        erro_dlq
+                        "Falha ao encaminhar mensagem inválida à DLQ. "
+                        "O worker será encerrado para evitar perda da mensagem."
                     )
+
+                    raise
 
                 continue
 
-            identificador = str(dados["id"])
-            particao = mensagem.partition()
-            topico = mensagem.topic()
-
             particoes_pausadas = consumer.assignment()
-            consumer.pause(particoes_pausadas)
 
-            intervalo = 2
+            if particoes_pausadas:
+                consumer.pause(particoes_pausadas)
 
             try:
-                while True:
-                    try:
-                        processar_documento(dados)
-                        confirmar_offset(mensagem)
+                processar_com_retentativas(
+                    mensagem,
+                    dados
+                )
 
-                        logger.info(
-                            "Documento %s indexado e confirmado.",
-                            identificador
-                        )
-                        break
+            except Exception:
+                logger.exception(
+                    "Falha definitiva no processamento. "
+                    "O offset não será confirmado e o worker será reiniciado."
+                )
 
-                    except Exception as erro:
-                        logger.exception(
-                            "Falha ao indexar documento %s: %s",
-                            identificador,
-                            erro
-                        )
-
-                        consumer.poll(0)
-
-                        time.sleep(intervalo)
-                        intervalo = min(
-                            intervalo * 2,
-                            60
-                        )
+                raise
 
             finally:
-                consumer.resume(particoes_pausadas)
+                if particoes_pausadas:
+                    consumer.resume(particoes_pausadas)
 
     except KeyboardInterrupt:
-        logger.info("Encerramento solicitado.")
+        logger.info(
+            "Encerramento solicitado."
+        )
 
     finally:
         consumer.close()

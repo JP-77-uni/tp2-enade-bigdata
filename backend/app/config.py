@@ -16,7 +16,7 @@ KAFKA_DLQ_TOPIC = os.getenv(
 )
 ELASTICSEARCH_URL = os.getenv(
     "ELASTICSEARCH_URL",
-    "http://elasticsearch:9200"
+    "http://elasticsearch-gateway:8080"
 )
 ELASTICSEARCH_INDEX = os.getenv(
     "ELASTICSEARCH_INDEX",

@@ -20,22 +20,21 @@ export async function login(usuario, senha) {
     senha
   })
 
-  localStorage.setItem(
-    'token',
-    resposta.data.access_token
-  )
-
-  localStorage.setItem(
-    'perfil',
-    resposta.data.perfil
-  )
-
-  localStorage.setItem(
-    'usuario',
-    resposta.data.usuario
-  )
+  localStorage.setItem('token', resposta.data.access_token)
+  localStorage.setItem('perfil', resposta.data.perfil)
+  localStorage.setItem('usuario', resposta.data.usuario)
 
   return resposta.data
+}
+
+export async function logout() {
+  try {
+    await api.post('/auth/logout')
+  } finally {
+    localStorage.removeItem('token')
+    localStorage.removeItem('perfil')
+    localStorage.removeItem('usuario')
+  }
 }
 
 export async function pesquisarQuestões(filtros) {

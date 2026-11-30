@@ -1,0 +1,5 @@
+﻿
+GROUP                 TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                  HOST            CLIENT-ID
+elasticsearch-indexer questoes-enade  0          86              86              0               rdkafka-678f7f69-1126-4374-b968-7b970675e4c7 /172.22.0.3     rdkafka
+elasticsearch-indexer questoes-enade  2          91              91              0               rdkafka-678f7f69-1126-4374-b968-7b970675e4c7 /172.22.0.3     rdkafka
+elasticsearch-indexer questoes-enade  1          177             177             0               rdkafka-678f7f69-1126-4374-b968-7b970675e4c7 /172.22.0.3     rdkafka

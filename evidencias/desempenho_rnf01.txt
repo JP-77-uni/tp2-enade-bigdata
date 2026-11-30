@@ -1,0 +1,32 @@
+﻿AVALIACAO DE DESEMPENHO - RNF01
+
+Data: 29/11/2026
+
+CENARIO 1 - SEM CACHE (ELASTICSEARCH)
+Requisicoes validas: 100
+Falhas: 0
+Media: 55,15 ms
+P50: 52,11 ms
+P95: 69,73 ms
+P99: 82,28 ms
+
+CENARIO 2 - COM CACHE (REDIS)
+Requisicoes validas: 100
+Falhas: 0
+Origem das consultas: redis (100)
+Media: 3,04 ms
+P50: 2,37 ms
+P95: 5,24 ms
+P99: 7,82 ms
+
+VERIFICACAO
+Limite P95 sem cache: 500 ms
+Resultado: ATENDIDO
+
+Limite P95 com cache: 50 ms
+Resultado: ATENDIDO
+
+Reducao aproximada da latencia P95: 92,5%
+
+CONCLUSAO
+O RNF01 foi atendido nos dois cenarios avaliados.
