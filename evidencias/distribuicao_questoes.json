@@ -1,0 +1,54 @@
+﻿{
+  "took" : 48,
+  "timed_out" : false,
+  "_shards" : {
+    "total" : 1,
+    "successful" : 1,
+    "skipped" : 0,
+    "failed" : 0
+  },
+  "hits" : {
+    "total" : {
+      "value" : 90,
+      "relation" : "eq"
+    },
+    "max_score" : null,
+    "hits" : [ ]
+  },
+  "aggregations" : {
+    "por_curso" : {
+      "doc_count_error_upper_bound" : 0,
+      "sum_other_doc_count" : 0,
+      "buckets" : [
+        {
+          "key" : "administração",
+          "doc_count" : 45
+        },
+        {
+          "key" : "economia",
+          "doc_count" : 45
+        }
+      ]
+    },
+    "por_area" : {
+      "doc_count_error_upper_bound" : 0,
+      "sum_other_doc_count" : 0,
+      "buckets" : [
+        {
+          "key" : "geral",
+          "doc_count" : 90
+        }
+      ]
+    },
+    "por_tipo" : {
+      "doc_count_error_upper_bound" : 0,
+      "sum_other_doc_count" : 0,
+      "buckets" : [
+        {
+          "key" : "objetiva",
+          "doc_count" : 90
+        }
+      ]
+    }
+  }
+}

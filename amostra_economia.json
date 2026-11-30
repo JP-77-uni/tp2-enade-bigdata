@@ -1,0 +1,19 @@
+﻿{
+  "size": 25,
+  "query": {
+    "term": {
+      "curso": "economia"
+    }
+  },
+  "_source": [
+    "id",
+    "curso",
+    "ano",
+    "tipo_questao",
+    "enunciado",
+    "alternativas",
+    "pagina_origem",
+    "pdf_origem",
+    "gabarito"
+  ]
+}

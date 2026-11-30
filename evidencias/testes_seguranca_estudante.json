@@ -1,0 +1,10 @@
+﻿[
+    {
+        "Teste":  "Estudante consultar gabarito",
+        "Resultado":  403
+    },
+    {
+        "Teste":  "Estudante exportar questões",
+        "Resultado":  403
+    }
+]

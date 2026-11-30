@@ -1,0 +1,20 @@
+﻿INVESTIGACAO DE CODIFICACAO - TP2 ENADE
+
+Resultado:
+A codificacao dos dados no Elasticsearch esta correta.
+
+A API retorna os caracteres acentuados corretamente quando consultada pelo curl.exe.
+
+O problema observado anteriormente ocorreu na interpretacao da resposta HTTP pelo PowerShell.
+
+Validacoes:
+- Elasticsearch: acentuacao correta.
+- API HTTP: acentuacao correta.
+- Autenticacao JWT: funcionando.
+- Filtro por curso: funcionando.
+- Total de questoes de Administracao: 45.
+- Cache Redis: funcionando.
+- Origem da consulta confirmada: Redis.
+
+Conclusao:
+Nao foi necessaria nenhuma alteracao no codigo nem nova ingestao dos PDFs.

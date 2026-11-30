@@ -1,0 +1,6 @@
+﻿{
+    "access_token":  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJwcm9mZXNzb3IiLCJwZXJmaWwiOiJwcm9mZXNzb3IiLCJqdGkiOiI0NGIwZDY5MS03NTY5LTQyNmUtYTkwNS05ODNiZTRmZmIyMTkiLCJpYXQiOjE3OTU5ODI3NzIsImV4cCI6MTc5NTk4OTk3Mn0.fsgkOri0vj-sZyCZpBeIQHcL5Hp_m0U4DfRhqMRyPRI",
+    "token_type":  "bearer",
+    "usuario":  "professor",
+    "perfil":  "professor"
+}

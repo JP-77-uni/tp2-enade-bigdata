@@ -2,14 +2,28 @@ import os
 import sys
 import time
 
-from confluent_kafka.admin import AdminClient, NewTopic
 from confluent_kafka import KafkaException
+from confluent_kafka.admin import AdminClient, NewTopic
 
 
 BOOTSTRAP_SERVERS = os.getenv(
     "KAFKA_BOOTSTRAP_SERVERS",
     "kafka:9092"
 )
+
+KERBEROS_PRINCIPAL = os.getenv(
+    "KERBEROS_KAFKA_INIT_PRINCIPAL",
+    "kafka-init/kafka-init@ENADE.LOCAL"
+)
+
+KAFKA_CONFIG = {
+    "bootstrap.servers": BOOTSTRAP_SERVERS,
+    "security.protocol": "SASL_PLAINTEXT",
+    "sasl.mechanism": "GSSAPI",
+    "sasl.kerberos.service.name": "kafka",
+    "sasl.kerberos.principal": KERBEROS_PRINCIPAL,
+    "sasl.kerberos.keytab": "/etc/security/keytabs/kafka-init.keytab"
+}
 
 TOPICS = [
     NewTopic(
@@ -26,9 +40,7 @@ TOPICS = [
 
 
 def criar_topicos():
-    admin = AdminClient({
-        "bootstrap.servers": BOOTSTRAP_SERVERS
-    })
+    admin = AdminClient(KAFKA_CONFIG)
 
     for tentativa in range(30):
         try:

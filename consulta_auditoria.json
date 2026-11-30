@@ -1,0 +1,17 @@
+﻿{
+  "size": 0,
+  "aggs": {
+    "por_curso": {
+      "terms": {
+        "field": "curso",
+        "size": 20
+      }
+    },
+    "por_tipo": {
+      "terms": {
+        "field": "tipo_questao",
+        "size": 10
+      }
+    }
+  }
+}

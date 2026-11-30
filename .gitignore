@@ -26,3 +26,8 @@ reports/metrics/*
 *.p12
 *.jks
 .DS_Store
+
+infrastructure/kerberos/keytabs/*
+!infrastructure/kerberos/keytabs/.gitkeep
+*.ccache
+krb5cc_*

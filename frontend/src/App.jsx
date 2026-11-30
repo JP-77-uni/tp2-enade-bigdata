@@ -3,9 +3,9 @@ import { useState } from 'react'
 import Login from './components/Login'
 import Search from './components/Search'
 import Cart from './components/Cart'
+import { logout } from './api'
 
 import './style.css'
-
 
 export default function App() {
   const [usuario, setUsuario] = useState(
@@ -19,10 +19,14 @@ export default function App() {
 
   const [aba, setAba] = useState('busca')
 
-  function sair() {
-    localStorage.removeItem('token')
-    localStorage.removeItem('perfil')
-    localStorage.removeItem('usuario')
+  async function sair() {
+    try {
+      await logout()
+    } catch {
+      localStorage.removeItem('token')
+      localStorage.removeItem('perfil')
+      localStorage.removeItem('usuario')
+    }
 
     setUsuario(null)
   }

@@ -1,0 +1,203 @@
+﻿{
+    "total":  45,
+    "pagina":  1,
+    "tamanho":  5,
+    "questoes":  [
+                     {
+                         "id":  "76fbe19f69935dc078c159df3cf8afb23c95c33c9dab516b38bd3df68eed4bb2",
+                         "texto_base":  "",
+                         "enunciado":  "TEXTO 1\nComo resposta Ã s mudanÃ§as climÃ¡ticas, o Brasil tem ampliado o uso de fontes renovÃ¡veis, como\nbiocombustÃ­veis e as fontes eÃ³lica e solar. No entanto, para criar uma trajetÃ³ria progressiva de\nsustentabilidade ao longo do tempo, o PaÃ­s precisa considerar as relaÃ§Ãµes socioeconÃ´micas e ambientais,\nalÃ©m das alteraÃ§Ãµes na base tecnolÃ³gica. Para isso, Ã© fundamental considerar os impactos que a transiÃ§Ã£o\nenergÃ©tica pode causar nas comunidades vulnerÃ¡veis. Esses impactos podem ser positivos, mas tambÃ©m\npodem aprofundar as desigualdades vivenciadas por essas comunidades.\nDisponÃ­vel em: https://www.epe.gov.br. Acesso em: 8Â jun. 2025 (adaptado).\nTEXTO 2\nIniciada em meados de 2021, a instalaÃ§Ã£o de um parque solar no municÃ­pio de Santa Luzia passou a\nimpactar a comunidade quilombola de Pitombeira, situada no municÃ­pio vizinho de VÃ¡rzea, no semiÃ¡rido\nparaibano. Moradores passaram a sentir os impactos do desmatamento da vegetaÃ§Ã£o nativa da Caatinga:\ndeslocamento e(ou) morte de animais silvestres; aumento do trÃ¢nsito e de pessoas âde foraâ; rachaduras\nde casas e cisternas, em razÃ£o das explosÃµes que foram realizadas durante a instalaÃ§Ã£o dos painÃ©is solares.\nConforme uma lideranÃ§a quilombola, os impactos serÃ£o sentidos a curto, mÃ©dio e longo prazo. Estima-se\nque 335Â hectares de mata nativa de Caatinga tenham sido completamente desmatados para a construÃ§Ã£o do\nparque mencionado. Houve o aterramento de riachos, aÃ§udes e lagoas no interior das fazendas, associado\na aÃ§Ãµes de compactaÃ§Ã£o e impermeabilizaÃ§Ã£o do solo.\nCAVALCANTE, L. V. et al. As contradiÃ§Ãµes da energia renovÃ¡vel no SemiÃ¡rido: o caso da injustiÃ§a\nambiental produzida por empreendimento de energia solar na Comunidade Quilombola\nPitombeira (ParaÃ­ba â Brasil). Revista Nera, v. 28, n. 1, 2025 (adaptado).\nCom base nos Textos 1 e 2, assinale a opÃ§Ã£o que apresenta trÃªs fatores relativos Ã  transiÃ§Ã£o energÃ©tica\nque agravam as condiÃ§Ãµes de vida de comunidades vulnerÃ¡veis.\nA\t Aumento descontrolado da fauna, perda de empregos e violaÃ§Ã£o dos direitos humanos.\nB\t Desenvolvimento de economia circular, deslocamento populacional e conflitos sociais.\nC\t Necessidade de requalificaÃ§Ã£o profissional, perda de territÃ³rios e desequilÃ­brio ambiental.\nD\t ValorizaÃ§Ã£o do conhecimento cientÃ­fico, aumento da resiliÃªncia ambiental e ausÃªncia de participaÃ§Ã£o social.",
+                         "alternativas":  {
+                                              "A":  "Aumento descontrolado da fauna, perda de empregos e violaÃ§Ã£o dos direitos humanos.",
+                                              "B":  "Desenvolvimento de economia circular, deslocamento populacional e conflitos sociais.",
+                                              "C":  "Necessidade de requalificaÃ§Ã£o profissional, perda de territÃ³rios e desequilÃ­brio ambiental.",
+                                              "D":  "ValorizaÃ§Ã£o do conhecimento cientÃ­fico, aumento da resiliÃªncia ambiental e ausÃªncia de participaÃ§Ã£o social."
+                                          },
+                         "gabarito":  null,
+                         "tipo_questao":  "objetiva",
+                         "anulada":  false,
+                         "area":  "geral",
+                         "curso":  "economia",
+                         "ano":  2025,
+                         "tipo_prova":  "FG",
+                         "objetos_conhecimento":  [
+
+                                                  ],
+                         "competencias":  [
+
+                                          ],
+                         "formulas_latex":  [
+
+                                            ],
+                         "diagramas_mermaid":  [
+
+                                               ],
+                         "tabelas_markdown":  [
+
+                                              ],
+                         "pdf_origem":  "e8e703b5-0b34-4297-89ac-54b0371d3f88_2025_ciencias_economicas_PV_1.pdf",
+                         "pagina_origem":  2,
+                         "texto_completo":  "TEXTO 1\nComo resposta Ã s mudanÃ§as climÃ¡ticas, o Brasil tem ampliado o uso de fontes renovÃ¡veis, como\nbiocombustÃ­veis e as fontes eÃ³lica e solar. No entanto, para criar uma trajetÃ³ria progressiva de\nsustentabilidade ao longo do tempo, o PaÃ­s precisa considerar as relaÃ§Ãµes socioeconÃ´micas e ambientais,\nalÃ©m das alteraÃ§Ãµes na base tecnolÃ³gica. Para isso, Ã© fundamental considerar os impactos que a transiÃ§Ã£o\nenergÃ©tica pode causar nas comunidades vulnerÃ¡veis. Esses impactos podem ser positivos, mas tambÃ©m\npodem aprofundar as desigualdades vivenciadas por essas comunidades.\nDisponÃ­vel em: https://www.epe.gov.br. Acesso em: 8Â jun. 2025 (adaptado).\nTEXTO 2\nIniciada em meados de 2021, a instalaÃ§Ã£o de um parque solar no municÃ­pio de Santa Luzia passou a\nimpactar a comunidade quilombola de Pitombeira, situada no municÃ­pio vizinho de VÃ¡rzea, no semiÃ¡rido\nparaibano. Moradores passaram a sentir os impactos do desmatamento da vegetaÃ§Ã£o nativa da Caatinga:\ndeslocamento e(ou) morte de animais silvestres; aumento do trÃ¢nsito e de pessoas âde foraâ; rachaduras\nde casas e cisternas, em razÃ£o das explosÃµes que foram realizadas durante a instalaÃ§Ã£o dos painÃ©is solares.\nConforme uma lideranÃ§a quilombola, os impactos serÃ£o sentidos a curto, mÃ©dio e longo prazo. Estima-se\nque 335Â hectares de mata nativa de Caatinga tenham sido completamente desmatados para a construÃ§Ã£o do\nparque mencionado. Houve o aterramento de riachos, aÃ§udes e lagoas no interior das fazendas, associado\na aÃ§Ãµes de compactaÃ§Ã£o e impermeabilizaÃ§Ã£o do solo.\nCAVALCANTE, L. V. et al. As contradiÃ§Ãµes da energia renovÃ¡vel no SemiÃ¡rido: o caso da injustiÃ§a\nambiental produzida por empreendimento de energia solar na Comunidade Quilombola\nPitombeira (ParaÃ­ba â Brasil). Revista Nera, v. 28, n. 1, 2025 (adaptado).\nCom base nos Textos 1 e 2, assinale a opÃ§Ã£o que apresenta trÃªs fatores relativos Ã  transiÃ§Ã£o energÃ©tica\nque agravam as condiÃ§Ãµes de vida de comunidades vulnerÃ¡veis.\nA\t Aumento descontrolado da fauna, perda de empregos e violaÃ§Ã£o dos direitos humanos.\nB\t Desenvolvimento de economia circular, deslocamento populacional e conflitos sociais.\nC\t Necessidade de requalificaÃ§Ã£o profissional, perda de territÃ³rios e desequilÃ­brio ambiental.\nD\t ValorizaÃ§Ã£o do conhecimento cientÃ­fico, aumento da resiliÃªncia ambiental e ausÃªncia de participaÃ§Ã£o social.",
+                         "destaques":  {
+
+                                       }
+                     },
+                     {
+                         "id":  "0453a61f27dc8ba0501f0c87f2bd9676e1f7b1b461a52d7a86fb7d5a8b897c98",
+                         "texto_base":  "",
+                         "enunciado":  "TEXTO 1\nArt. 1Âº Ã instituÃ­da a Lei Brasileira de InclusÃ£o da Pessoa com DeficiÃªncia (Estatuto da Pessoa com DeficiÃªncia),\ndestinada a assegurar e a promover, em condiÃ§Ãµes de igualdade, o exercÃ­cio dos direitos e das liberdades\nfundamentais por pessoa com deficiÃªncia, visando Ã  sua inclusÃ£o social e seu exercÃ­cio de cidadania.\nDisponÃ­vel em: https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13146.htm.\nAcesso em: 25Â maio 2025 (adaptado).\nTEXTO 2\nNo caso da cultura, a lei voltou-se diretamente Ã  promoÃ§Ã£o daquilo que conhecemos como acessibilidade\ncultural, que pode ser compreendida como um conjunto de medidas que visam Ã  eliminaÃ§Ã£o de barreiras\ne Ã  promoÃ§Ã£o da participaÃ§Ã£o plena das pessoas com deficiÃªncia em polÃ­ticas, programas, projetos e aÃ§Ãµes\nculturais. Essas aÃ§Ãµes propiciam Ã  pessoa com deficiÃªncia ou com mobilidade reduzida a possibilidade de\nviver de forma independente e exercer seus direitos culturais.\nDisponÃ­vel em: https://www.gov.br/cultura. Acesso em: 25Â maio. 2025 (adaptado).\nA partir das informaÃ§Ãµes apresentadas, Ã© correto afirmar que a acessibilidade cultural Ã© efetivada nÃ£o\nsomente com o acesso de pessoas com deficiÃªncia a bens culturais, mas tambÃ©m com a\nA\t inclusÃ£o dessas pessoas no mercado de trabalho, por meio de sua atuaÃ§Ã£o como produtoras de cultura.\nB\t restriÃ§Ã£o de acesso e participaÃ§Ã£o dessas pessoas em eventos de arte e cultura nos quais ocorram\ngrandes aglomeraÃ§Ãµes.\nC\t criaÃ§Ã£o de eventos voltados a pÃºblicos formados por essas pessoas, a fim de manter a exclusividade\nde seu acesso aos bens culturais.\nD\t manutenÃ§Ã£o de polÃ­ticas de acessibilidade, as quais dispensam a participaÃ§Ã£o da sociedade civil e da\niniciativa privada, por se tratar de responsabilidade do Estado.",
+                         "alternativas":  {
+                                              "A":  "inclusÃ£o dessas pessoas no mercado de trabalho, por meio de sua atuaÃ§Ã£o como produtoras de cultura.",
+                                              "B":  "restriÃ§Ã£o de acesso e participaÃ§Ã£o dessas pessoas em eventos de arte e cultura nos quais ocorram\ngrandes aglomeraÃ§Ãµes.",
+                                              "C":  "criaÃ§Ã£o de eventos voltados a pÃºblicos formados por essas pessoas, a fim de manter a exclusividade\nde seu acesso aos bens culturais.",
+                                              "D":  "manutenÃ§Ã£o de polÃ­ticas de acessibilidade, as quais dispensam a participaÃ§Ã£o da sociedade civil e da\niniciativa privada, por se tratar de responsabilidade do Estado."
+                                          },
+                         "gabarito":  null,
+                         "tipo_questao":  "objetiva",
+                         "anulada":  false,
+                         "area":  "geral",
+                         "curso":  "economia",
+                         "ano":  2025,
+                         "tipo_prova":  "FG",
+                         "objetos_conhecimento":  [
+
+                                                  ],
+                         "competencias":  [
+
+                                          ],
+                         "formulas_latex":  [
+
+                                            ],
+                         "diagramas_mermaid":  [
+
+                                               ],
+                         "tabelas_markdown":  [
+
+                                              ],
+                         "pdf_origem":  "e8e703b5-0b34-4297-89ac-54b0371d3f88_2025_ciencias_economicas_PV_1.pdf",
+                         "pagina_origem":  3,
+                         "texto_completo":  "TEXTO 1\nArt. 1Âº Ã instituÃ­da a Lei Brasileira de InclusÃ£o da Pessoa com DeficiÃªncia (Estatuto da Pessoa com DeficiÃªncia),\ndestinada a assegurar e a promover, em condiÃ§Ãµes de igualdade, o exercÃ­cio dos direitos e das liberdades\nfundamentais por pessoa com deficiÃªncia, visando Ã  sua inclusÃ£o social e seu exercÃ­cio de cidadania.\nDisponÃ­vel em: https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13146.htm.\nAcesso em: 25Â maio 2025 (adaptado).\nTEXTO 2\nNo caso da cultura, a lei voltou-se diretamente Ã  promoÃ§Ã£o daquilo que conhecemos como acessibilidade\ncultural, que pode ser compreendida como um conjunto de medidas que visam Ã  eliminaÃ§Ã£o de barreiras\ne Ã  promoÃ§Ã£o da participaÃ§Ã£o plena das pessoas com deficiÃªncia em polÃ­ticas, programas, projetos e aÃ§Ãµes\nculturais. Essas aÃ§Ãµes propiciam Ã  pessoa com deficiÃªncia ou com mobilidade reduzida a possibilidade de\nviver de forma independente e exercer seus direitos culturais.\nDisponÃ­vel em: https://www.gov.br/cultura. Acesso em: 25Â maio. 2025 (adaptado).\nA partir das informaÃ§Ãµes apresentadas, Ã© correto afirmar que a acessibilidade cultural Ã© efetivada nÃ£o\nsomente com o acesso de pessoas com deficiÃªncia a bens culturais, mas tambÃ©m com a\nA\t inclusÃ£o dessas pessoas no mercado de trabalho, por meio de sua atuaÃ§Ã£o como produtoras de cultura.\nB\t restriÃ§Ã£o de acesso e participaÃ§Ã£o dessas pessoas em eventos de arte e cultura nos quais ocorram\ngrandes aglomeraÃ§Ãµes.\nC\t criaÃ§Ã£o de eventos voltados a pÃºblicos formados por essas pessoas, a fim de manter a exclusividade\nde seu acesso aos bens culturais.\nD\t manutenÃ§Ã£o de polÃ­ticas de acessibilidade, as quais dispensam a participaÃ§Ã£o da sociedade civil e da\niniciativa privada, por se tratar de responsabilidade do Estado.",
+                         "destaques":  {
+
+                                       }
+                     },
+                     {
+                         "id":  "40d92ed98ba30dacea1dddabd305ad6ccd6af918938860a9318c2e767a13b5c0",
+                         "texto_base":  "",
+                         "enunciado":  "De acordo com o Alto Comissariado das NaÃ§Ãµes Unidas para Refugiados (ACNUR), no final de 2023,\nestimava-se que 117,3Â milhÃµes de pessoas em todo o mundo foram deslocadas Ã  forÃ§a, o que representa\num aumento de 8%, ou 8,8Â milhÃµes de pessoas, em relaÃ§Ã£o ao final de 2022. Esses dados revelam aumentos\nanuais sucessivos na quantidade de pessoas forÃ§adas a se deslocar.\nDisponÃ­vel em: https://www.unhcr.org/global-trends-report-2023. Acesso em: 5 jun. 2025(adaptado).\nConsiderando-se essas informaÃ§Ãµes e o que se refere aos movimentos migratÃ³rios no sÃ©culo XXI, Ã© correto\nafirmar que os fluxos de pessoas forÃ§adas a se deslocar\nA\t ocorrem em direÃ§Ã£o aos paÃ­ses mais ricos e desenvolvidos, que abrigam a maioria da populaÃ§Ã£o\nrefugiada do mundo, oferecendo serviÃ§os pÃºblicos e de acolhida de qualidade.\nB\t intensificaram-se em direÃ§Ã£o aos paÃ­ses menos desenvolvidos, nos quais existem polÃ­ticas migratÃ³rias\nmais flexÃ­veis e melhor infraestrutura para recepcionar populaÃ§Ãµes refugiadas.\nC\t aumentaram como consequÃªncia do fortalecimento dos direitos dos migrantes, do gerenciamento\nintegrado de fronteiras entre os paÃ­ses e do desenvolvimento de polÃ­ticas de acolhimento promovidas\npela ACNUR.\nD\t cresceram em decorrÃªncia do acirramento de conflitos e violaÃ§Ãµes dos direitos humanos, com a\nmaioria das pessoas vivendo em paÃ­ses vizinhos Ã s suas naÃ§Ãµes de origem, onde tambÃ©m enfrentam\nbarreiras sociais.",
+                         "alternativas":  {
+                                              "A":  "ocorrem em direÃ§Ã£o aos paÃ­ses mais ricos e desenvolvidos, que abrigam a maioria da populaÃ§Ã£o\nrefugiada do mundo, oferecendo serviÃ§os pÃºblicos e de acolhida de qualidade.",
+                                              "B":  "intensificaram-se em direÃ§Ã£o aos paÃ­ses menos desenvolvidos, nos quais existem polÃ­ticas migratÃ³rias\nmais flexÃ­veis e melhor infraestrutura para recepcionar populaÃ§Ãµes refugiadas.",
+                                              "C":  "aumentaram como consequÃªncia do fortalecimento dos direitos dos migrantes, do gerenciamento\nintegrado de fronteiras entre os paÃ­ses e do desenvolvimento de polÃ­ticas de acolhimento promovidas\npela ACNUR.",
+                                              "D":  "cresceram em decorrÃªncia do acirramento de conflitos e violaÃ§Ãµes dos direitos humanos, com a\nmaioria das pessoas vivendo em paÃ­ses vizinhos Ã s suas naÃ§Ãµes de origem, onde tambÃ©m enfrentam\nbarreiras sociais."
+                                          },
+                         "gabarito":  null,
+                         "tipo_questao":  "objetiva",
+                         "anulada":  false,
+                         "area":  "geral",
+                         "curso":  "economia",
+                         "ano":  2025,
+                         "tipo_prova":  "FG",
+                         "objetos_conhecimento":  [
+
+                                                  ],
+                         "competencias":  [
+
+                                          ],
+                         "formulas_latex":  [
+
+                                            ],
+                         "diagramas_mermaid":  [
+
+                                               ],
+                         "tabelas_markdown":  [
+
+                                              ],
+                         "pdf_origem":  "e8e703b5-0b34-4297-89ac-54b0371d3f88_2025_ciencias_economicas_PV_1.pdf",
+                         "pagina_origem":  3,
+                         "texto_completo":  "De acordo com o Alto Comissariado das NaÃ§Ãµes Unidas para Refugiados (ACNUR), no final de 2023,\nestimava-se que 117,3Â milhÃµes de pessoas em todo o mundo foram deslocadas Ã  forÃ§a, o que representa\num aumento de 8%, ou 8,8Â milhÃµes de pessoas, em relaÃ§Ã£o ao final de 2022. Esses dados revelam aumentos\nanuais sucessivos na quantidade de pessoas forÃ§adas a se deslocar.\nDisponÃ­vel em: https://www.unhcr.org/global-trends-report-2023. Acesso em: 5 jun. 2025(adaptado).\nConsiderando-se essas informaÃ§Ãµes e o que se refere aos movimentos migratÃ³rios no sÃ©culo XXI, Ã© correto\nafirmar que os fluxos de pessoas forÃ§adas a se deslocar\nA\t ocorrem em direÃ§Ã£o aos paÃ­ses mais ricos e desenvolvidos, que abrigam a maioria da populaÃ§Ã£o\nrefugiada do mundo, oferecendo serviÃ§os pÃºblicos e de acolhida de qualidade.\nB\t intensificaram-se em direÃ§Ã£o aos paÃ­ses menos desenvolvidos, nos quais existem polÃ­ticas migratÃ³rias\nmais flexÃ­veis e melhor infraestrutura para recepcionar populaÃ§Ãµes refugiadas.\nC\t aumentaram como consequÃªncia do fortalecimento dos direitos dos migrantes, do gerenciamento\nintegrado de fronteiras entre os paÃ­ses e do desenvolvimento de polÃ­ticas de acolhimento promovidas\npela ACNUR.\nD\t cresceram em decorrÃªncia do acirramento de conflitos e violaÃ§Ãµes dos direitos humanos, com a\nmaioria das pessoas vivendo em paÃ­ses vizinhos Ã s suas naÃ§Ãµes de origem, onde tambÃ©m enfrentam\nbarreiras sociais.",
+                         "destaques":  {
+
+                                       }
+                     },
+                     {
+                         "id":  "5b5dc299bfca5b92e0fb55c5859b9260493df734a20b223d55f95cc74276a8b5",
+                         "texto_base":  "",
+                         "enunciado":  "Eventos climÃ¡ticos extremos, como secas ou enchentes, estÃ£o se tornando cada vez mais frequentes\neÂ severos em razÃ£o da mudanÃ§a climÃ¡tica. No entanto, as consequÃªncias da ocorrÃªncia desses eventos\nestÃ£o alÃ©m das questÃµes ambientais, uma vez que promovem o deslocamento involuntÃ¡rio de populaÃ§Ãµes\nvulnerÃ¡veis desencadeando uma complexa cadeia de impactos de natureza socioambiental, econÃ´mica,\necolÃ³gica, jurÃ­dica, polÃ­tica, psicolÃ³gica e atÃ© mesmo de identidade e pertencimento. OÂ fenÃ´meno do\ndeslocamento forÃ§ado requer atenÃ§Ã£o e soluÃ§Ãµes eficazes para sua gerÃªncia, uma vez que a populaÃ§Ã£o\nafetada necessita de condiÃ§Ãµes adequadas para sua sobrevivÃªncia a longo prazo. Assim, as cidades\nprecisam desenvolver uma infraestrutura urbana capaz de responder Ã s emergÃªncias, deÂ se preparar\nde maneira proativa para futuros desafios e ainda de absorver e se adaptar a essas novas dinÃ¢micas\ncausadas por deslocamentos massivos, de forma a garantir a proteÃ§Ã£o e promoÃ§Ã£o dos direitos humanos\ndos deslocados internos.\nMATIAS, A. M. M. Paradiplomacia e urbanismo: possÃ­veis aliadas na proteÃ§Ã£o da dignidade da pessoa humana\ndos deslocados internos. LIMONGI. A. A.; SOLDANO G. (Org.). In: Direito internacional do sÃ©culo XXI [e-book]:\ndesafios globais contemporÃ¢neos. Santos: Editora UniversitÃ¡ria Leopoldianum, p. 91, 2025 (adaptado).\nConsiderando o texto apresentado, assinale a opÃ§Ã£o correta sobre o deslocamento interno de populaÃ§Ãµes\nvulnerÃ¡veis.\nA\t As cidades cumprem integralmente seu compromisso social ao implementar soluÃ§Ãµes urbanÃ­sticas que\npriorizam o atendimento emergencial aos deslocados internos.\nB\t Os eventos climÃ¡ticos extremos tendem a afetar uniformemente a populaÃ§Ã£o local, por isso os\ndeslocados internos lidam de forma semelhante com os impactos negativos.\nC\t A destruiÃ§Ã£o de infraestrutura e a escassez de recursos como consequÃªncia da ocorrÃªncia de eventos\nclimÃ¡ticos extremos forÃ§am a populaÃ§Ã£o local a se deslocar, transformando uma crise ambiental em\numa crise humanitÃ¡ria.\nD\t As cidades que recebem os deslocados internos crescem economicamente em funÃ§Ã£o do aumento da\noferta de mÃ£o de obra e, dessa forma, desenvolvem locais mais seguros e recursos adequados para\nessa populaÃ§Ã£o reconstruir suas vidas.",
+                         "alternativas":  {
+                                              "A":  "As cidades cumprem integralmente seu compromisso social ao implementar soluÃ§Ãµes urbanÃ­sticas que\npriorizam o atendimento emergencial aos deslocados internos.",
+                                              "B":  "Os eventos climÃ¡ticos extremos tendem a afetar uniformemente a populaÃ§Ã£o local, por isso os\ndeslocados internos lidam de forma semelhante com os impactos negativos.",
+                                              "C":  "A destruiÃ§Ã£o de infraestrutura e a escassez de recursos como consequÃªncia da ocorrÃªncia de eventos\nclimÃ¡ticos extremos forÃ§am a populaÃ§Ã£o local a se deslocar, transformando uma crise ambiental em\numa crise humanitÃ¡ria.",
+                                              "D":  "As cidades que recebem os deslocados internos crescem economicamente em funÃ§Ã£o do aumento da\noferta de mÃ£o de obra e, dessa forma, desenvolvem locais mais seguros e recursos adequados para\nessa populaÃ§Ã£o reconstruir suas vidas."
+                                          },
+                         "gabarito":  null,
+                         "tipo_questao":  "objetiva",
+                         "anulada":  false,
+                         "area":  "geral",
+                         "curso":  "economia",
+                         "ano":  2025,
+                         "tipo_prova":  "FG",
+                         "objetos_conhecimento":  [
+
+                                                  ],
+                         "competencias":  [
+
+                                          ],
+                         "formulas_latex":  [
+
+                                            ],
+                         "diagramas_mermaid":  [
+
+                                               ],
+                         "tabelas_markdown":  [
+
+                                              ],
+                         "pdf_origem":  "e8e703b5-0b34-4297-89ac-54b0371d3f88_2025_ciencias_economicas_PV_1.pdf",
+                         "pagina_origem":  5,
+                         "texto_completo":  "Eventos climÃ¡ticos extremos, como secas ou enchentes, estÃ£o se tornando cada vez mais frequentes\neÂ severos em razÃ£o da mudanÃ§a climÃ¡tica. No entanto, as consequÃªncias da ocorrÃªncia desses eventos\nestÃ£o alÃ©m das questÃµes ambientais, uma vez que promovem o deslocamento involuntÃ¡rio de populaÃ§Ãµes\nvulnerÃ¡veis desencadeando uma complexa cadeia de impactos de natureza socioambiental, econÃ´mica,\necolÃ³gica, jurÃ­dica, polÃ­tica, psicolÃ³gica e atÃ© mesmo de identidade e pertencimento. OÂ fenÃ´meno do\ndeslocamento forÃ§ado requer atenÃ§Ã£o e soluÃ§Ãµes eficazes para sua gerÃªncia, uma vez que a populaÃ§Ã£o\nafetada necessita de condiÃ§Ãµes adequadas para sua sobrevivÃªncia a longo prazo. Assim, as cidades\nprecisam desenvolver uma infraestrutura urbana capaz de responder Ã s emergÃªncias, deÂ se preparar\nde maneira proativa para futuros desafios e ainda de absorver e se adaptar a essas novas dinÃ¢micas\ncausadas por deslocamentos massivos, de forma a garantir a proteÃ§Ã£o e promoÃ§Ã£o dos direitos humanos\ndos deslocados internos.\nMATIAS, A. M. M. Paradiplomacia e urbanismo: possÃ­veis aliadas na proteÃ§Ã£o da dignidade da pessoa humana\ndos deslocados internos. LIMONGI. A. A.; SOLDANO G. (Org.). In: Direito internacional do sÃ©culo XXI [e-book]:\ndesafios globais contemporÃ¢neos. Santos: Editora UniversitÃ¡ria Leopoldianum, p. 91, 2025 (adaptado).\nConsiderando o texto apresentado, assinale a opÃ§Ã£o correta sobre o deslocamento interno de populaÃ§Ãµes\nvulnerÃ¡veis.\nA\t As cidades cumprem integralmente seu compromisso social ao implementar soluÃ§Ãµes urbanÃ­sticas que\npriorizam o atendimento emergencial aos deslocados internos.\nB\t Os eventos climÃ¡ticos extremos tendem a afetar uniformemente a populaÃ§Ã£o local, por isso os\ndeslocados internos lidam de forma semelhante com os impactos negativos.\nC\t A destruiÃ§Ã£o de infraestrutura e a escassez de recursos como consequÃªncia da ocorrÃªncia de eventos\nclimÃ¡ticos extremos forÃ§am a populaÃ§Ã£o local a se deslocar, transformando uma crise ambiental em\numa crise humanitÃ¡ria.\nD\t As cidades que recebem os deslocados internos crescem economicamente em funÃ§Ã£o do aumento da\noferta de mÃ£o de obra e, dessa forma, desenvolvem locais mais seguros e recursos adequados para\nessa populaÃ§Ã£o reconstruir suas vidas.",
+                         "destaques":  {
+
+                                       }
+                     },
+                     {
+                         "id":  "ab09144bce2da3d4929d469931cdbc10f1a16d7250b957af2c4232045d7781f2",
+                         "texto_base":  "",
+                         "enunciado":  "TEXTO 1\nO cinema Ã© um espetÃ¡culo e, salvo exceÃ§Ãµes, o filme nÃ£o Ã© concebido para ser um documento histÃ³rico.\nÃ feito em primeiro lugar para ser vendido, e nÃ£o para ser conservado em um museu, ainda menos\nemÂ arquivos. Isto, contudo, nÃ£o o impede de deter funÃ§Ãµes sociais diferenciadas, exercidas por meio\nda imprensa profissional, da crÃ­tica e do discurso analÃ­tico recente. Nesses termos, a instituiÃ§Ã£o\ncinematogrÃ¡fica produziu grandes categorias de classificaÃ§Ã£o reformuladas pela televisÃ£o: jornais televisivos\npara informar, documentÃ¡rios para educar, ficÃ§Ã£o para distrair.\nOs filmes de ficÃ§Ã£o sÃ£o ainda mais suspeitos, uma vez que tÃªm uma funÃ§Ã£o de divertimento, ainda que\nnÃ£o raro um divertimento sÃ©rio, quando se trata de colocar grandes problemas humanos e culturais, como\npuderam tambÃ©m fazer o teatro e o romance. Esses, com efeito, impÃµem questÃµes contemporÃ¢neas,\nouÂ mesmo tentam testemunhar diretamente, principalmente nos perÃ­odos de crise, para informar e\nregistrar uma memÃ³ria visual e sonora dos eventos. EmÂ certos casos especÃ­ficos, pode-se mesmo solicitar\nao cinema assumir um papel social ou polÃ­tico.\nLAGNY, M. O Cinema como Fonte de HistÃ³ria. In: CinematÃ³grafo: um olhar sobre a HistÃ³ria.\nSalvador: EDUFBA, 2009 (adaptado).\nTEXTO 2\nAinda Estou Aqui levou o prÃªmio de Melhor Filme Internacional no Oscar 2025. Essa foi a primeira vez que\no Brasil trouxe o trofÃ©u para casa. Baseado no livro de Marcelo Rubens Paiva, o filme trata da morte do\npai do autor, durante o perÃ­odo da ditadura militar no Brasil, a partir do ponto de vista de sua mÃ£e, Eunice\nPaiva. O polÃ­tico e engenheiro foi tirado de casa em 1971Â por agentes do regime e nunca mais retornou.\nAtÃ© hoje, as circunstÃ¢ncias da morte nÃ£o foram totalmente esclarecidas e ninguÃ©m foi punido pelo crime.\nMilhÃµes de pessoas assistiram ao longa-metragem nos cinemas. Em todo o mundo, a produÃ§Ã£o arrecadou\nmais de US$ 27,4Â milhÃµes.\nDisponÃ­vel em: https://brasildefato.com.br. Acesso em: 20Â maio 2025 (adaptado).\nConsiderando o Texto 1, que aborda a arte e sua funÃ§Ã£o social, e o Texto 2, que trata da repercussÃ£o\ninternacional do filme Ainda Estou Aqui, assinale a opÃ§Ã£o correta.\nA\t A obra cinematogrÃ¡fica mencionada Ã© sobretudo um documento histÃ³rico, na medida em que retrata\no perÃ­odo da ditadura militar e faz um registro detalhado do desaparecimento do pai de Marcelo\nRubens Paiva.\nB\t O cinema, assim como o teatro e o romance, constrÃ³i e produz sentidos, podendo criar significados\nvariados, quanto a resgates histÃ³ricos e representaÃ§Ã£o social, mesmo em obras de entretenimento,\ncomo o filme mencionado.\nC\t A funÃ§Ã£o do cinema Ã© entreter e divertir, sendo natural a omissÃ£o das temÃ¡ticas histÃ³ricas, polÃ­ticas e\nsociais das narrativas de filmes de ficÃ§Ã£o, como no filme em questÃ£o, produzido a partir da visÃ£o de um\nfamiliar do personagem retratado.\nD\t O longa-metragem em questÃ£o Ã© emblemÃ¡tico, pois foi a primeira produÃ§Ã£o brasileira a ganhar o Oscar\nde melhor filme internacional, sendo a obra do cinema nacional mais vista e com a maior arrecadaÃ§Ã£o\nde bilheteria jÃ¡ registrada no PaÃ­s.",
+                         "alternativas":  {
+                                              "A":  "A obra cinematogrÃ¡fica mencionada Ã© sobretudo um documento histÃ³rico, na medida em que retrata\no perÃ­odo da ditadura militar e faz um registro detalhado do desaparecimento do pai de Marcelo\nRubens Paiva.",
+                                              "B":  "O cinema, assim como o teatro e o romance, constrÃ³i e produz sentidos, podendo criar significados\nvariados, quanto a resgates histÃ³ricos e representaÃ§Ã£o social, mesmo em obras de entretenimento,\ncomo o filme mencionado.",
+                                              "C":  "A funÃ§Ã£o do cinema Ã© entreter e divertir, sendo natural a omissÃ£o das temÃ¡ticas histÃ³ricas, polÃ­ticas e\nsociais das narrativas de filmes de ficÃ§Ã£o, como no filme em questÃ£o, produzido a partir da visÃ£o de um\nfamiliar do personagem retratado.",
+                                              "D":  "O longa-metragem em questÃ£o Ã© emblemÃ¡tico, pois foi a primeira produÃ§Ã£o brasileira a ganhar o Oscar\nde melhor filme internacional, sendo a obra do cinema nacional mais vista e com a maior arrecadaÃ§Ã£o\nde bilheteria jÃ¡ registrada no PaÃ­s."
+                                          },
+                         "gabarito":  null,
+                         "tipo_questao":  "objetiva",
+                         "anulada":  false,
+                         "area":  "geral",
+                         "curso":  "economia",
+                         "ano":  2025,
+                         "tipo_prova":  "FG",
+                         "objetos_conhecimento":  [
+
+                                                  ],
+                         "competencias":  [
+
+                                          ],
+                         "formulas_latex":  [
+
+                                            ],
+                         "diagramas_mermaid":  [
+
+                                               ],
+                         "tabelas_markdown":  [
+
+                                              ],
+                         "pdf_origem":  "e8e703b5-0b34-4297-89ac-54b0371d3f88_2025_ciencias_economicas_PV_1.pdf",
+                         "pagina_origem":  4,
+                         "texto_completo":  "TEXTO 1\nO cinema Ã© um espetÃ¡culo e, salvo exceÃ§Ãµes, o filme nÃ£o Ã© concebido para ser um documento histÃ³rico.\nÃ feito em primeiro lugar para ser vendido, e nÃ£o para ser conservado em um museu, ainda menos\nemÂ arquivos. Isto, contudo, nÃ£o o impede de deter funÃ§Ãµes sociais diferenciadas, exercidas por meio\nda imprensa profissional, da crÃ­tica e do discurso analÃ­tico recente. Nesses termos, a instituiÃ§Ã£o\ncinematogrÃ¡fica produziu grandes categorias de classificaÃ§Ã£o reformuladas pela televisÃ£o: jornais televisivos\npara informar, documentÃ¡rios para educar, ficÃ§Ã£o para distrair.\nOs filmes de ficÃ§Ã£o sÃ£o ainda mais suspeitos, uma vez que tÃªm uma funÃ§Ã£o de divertimento, ainda que\nnÃ£o raro um divertimento sÃ©rio, quando se trata de colocar grandes problemas humanos e culturais, como\npuderam tambÃ©m fazer o teatro e o romance. Esses, com efeito, impÃµem questÃµes contemporÃ¢neas,\nouÂ mesmo tentam testemunhar diretamente, principalmente nos perÃ­odos de crise, para informar e\nregistrar uma memÃ³ria visual e sonora dos eventos. EmÂ certos casos especÃ­ficos, pode-se mesmo solicitar\nao cinema assumir um papel social ou polÃ­tico.\nLAGNY, M. O Cinema como Fonte de HistÃ³ria. In: CinematÃ³grafo: um olhar sobre a HistÃ³ria.\nSalvador: EDUFBA, 2009 (adaptado).\nTEXTO 2\nAinda Estou Aqui levou o prÃªmio de Melhor Filme Internacional no Oscar 2025. Essa foi a primeira vez que\no Brasil trouxe o trofÃ©u para casa. Baseado no livro de Marcelo Rubens Paiva, o filme trata da morte do\npai do autor, durante o perÃ­odo da ditadura militar no Brasil, a partir do ponto de vista de sua mÃ£e, Eunice\nPaiva. O polÃ­tico e engenheiro foi tirado de casa em 1971Â por agentes do regime e nunca mais retornou.\nAtÃ© hoje, as circunstÃ¢ncias da morte nÃ£o foram totalmente esclarecidas e ninguÃ©m foi punido pelo crime.\nMilhÃµes de pessoas assistiram ao longa-metragem nos cinemas. Em todo o mundo, a produÃ§Ã£o arrecadou\nmais de US$ 27,4Â milhÃµes.\nDisponÃ­vel em: https://brasildefato.com.br. Acesso em: 20Â maio 2025 (adaptado).\nConsiderando o Texto 1, que aborda a arte e sua funÃ§Ã£o social, e o Texto 2, que trata da repercussÃ£o\ninternacional do filme Ainda Estou Aqui, assinale a opÃ§Ã£o correta.\nA\t A obra cinematogrÃ¡fica mencionada Ã© sobretudo um documento histÃ³rico, na medida em que retrata\no perÃ­odo da ditadura militar e faz um registro detalhado do desaparecimento do pai de Marcelo\nRubens Paiva.\nB\t O cinema, assim como o teatro e o romance, constrÃ³i e produz sentidos, podendo criar significados\nvariados, quanto a resgates histÃ³ricos e representaÃ§Ã£o social, mesmo em obras de entretenimento,\ncomo o filme mencionado.\nC\t A funÃ§Ã£o do cinema Ã© entreter e divertir, sendo natural a omissÃ£o das temÃ¡ticas histÃ³ricas, polÃ­ticas e\nsociais das narrativas de filmes de ficÃ§Ã£o, como no filme em questÃ£o, produzido a partir da visÃ£o de um\nfamiliar do personagem retratado.\nD\t O longa-metragem em questÃ£o Ã© emblemÃ¡tico, pois foi a primeira produÃ§Ã£o brasileira a ganhar o Oscar\nde melhor filme internacional, sendo a obra do cinema nacional mais vista e com a maior arrecadaÃ§Ã£o\nde bilheteria jÃ¡ registrada no PaÃ­s.",
+                         "destaques":  {
+
+                                       }
+                     }
+                 ],
+    "origem":  "redis"
+}

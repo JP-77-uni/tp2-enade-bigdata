@@ -1,0 +1,25 @@
+﻿AUDITORIA DE AUTENTICACAO E AUTORIZACAO - TP2 ENADE
+
+RF23 - LDAP
+- Autenticacao do estudante: aprovada.
+- Autenticacao do professor: aprovada.
+- Senha incorreta: rejeitada.
+
+RF24 - Perfis
+- Usuario estudante identificado como estudante.
+- Usuario professor identificado como professor.
+
+RF25 - Controle de acesso
+- Estudante acessando POST /exportacao: HTTP 403.
+- Resposta: Acesso permitido somente a professores.
+- Professor acessando POST /exportacao: HTTP 400.
+- Resposta: Selecione ao menos uma questao.
+- HTTP 400 confirma que o professor passou pela autorizacao e chegou a validacao dos dados.
+
+JWT E REDIS
+- Geracao do token: aprovada.
+- Validacao do token: aprovada.
+- Consulta da sessao Redis: aprovada.
+
+CONCLUSAO
+Os testes de autenticacao LDAP, identificacao de perfis e controle de acesso foram aprovados.

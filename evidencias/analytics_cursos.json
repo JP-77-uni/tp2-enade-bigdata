@@ -1,0 +1,13 @@
+﻿{
+    "value":  [
+                  {
+                      "key":  "administraÃ§Ã£o",
+                      "doc_count":  45
+                  },
+                  {
+                      "key":  "economia",
+                      "doc_count":  45
+                  }
+              ],
+    "Count":  2
+}

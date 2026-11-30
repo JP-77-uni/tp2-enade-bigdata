@@ -1,0 +1,203 @@
+﻿{
+    "total":  45,
+    "pagina":  1,
+    "tamanho":  5,
+    "questoes":  [
+                     {
+                         "id":  "13524cc4c39f10d90b171dd47ac6763d01d922280242ad38d33ed4b980d9e2f8",
+                         "texto_base":  "",
+                         "enunciado":  "O nÃºmero crescente de negociaÃ§Ãµes exitosas para a repatriaÃ§Ã£o de bens culturais no mundo mostra que se\ntrata de uma ideia propÃ­cia ao nosso tempo, afirmou o diplomata Marco AntÃ´nio Nakata, diretor do Instituto\nGuimarÃ£esÂ Rosa, Ã³rgÃ£o do MinistÃ©rio das RelaÃ§Ãµes Exteriores voltado para a diplomacia cultural. As negociaÃ§Ãµes\nde restituiÃ§Ã£o se dÃ£o de maneiras variadas e nem sempre partem dos governos; por vezes, comunidades locais\npedem a restituiÃ§Ã£o de objetos sagrados ou, no caso de fÃ³sseis, a comunidade cientÃ­fica nacional seÂ mobiliza.\nHÃ¡, ainda, casos de museus e universidades que, por iniciativa prÃ³pria, fazem a devoluÃ§Ã£o.\nDisponÃ­vel em: https://g1.globo.com/ciencia/noticia/2023/07/23/. Acesso em: 17Â jul. 2025 (adaptado).\nConsiderando o texto apresentado, que faz referÃªncia a um movimento mundial que defende a\nreterritorializaÃ§Ã£o de objetos histÃ³ricos, culturais e paleontolÃ³gicos retirados dos seus paÃ­ses de origem\ndurante a colonizaÃ§Ã£o ou ilegalmente comercializados nas Ãºltimas dÃ©cadas, assinale a opÃ§Ã£o que apresenta\num caso de reterritorializaÃ§Ã£o ocorrido nos Ãºltimos anos.\nA\t ExposiÃ§Ã£o temporÃ¡ria de mÃ¡scaras africanas que compÃµem o acervo do Museu de Cais de Branly, na FranÃ§a.\nB\t Retorno ao Brasil do Manto TupinambÃ¡, que ficou exposto por mais de 300Â anos no Museu Nacional\nda Dinamarca.\nC\t AquisiÃ§Ã£o, por colecionadores particulares, de artefatos maias que foram negociados em leilÃ£o\ninternacional nos Estados Unidos.\nD\tDigitalizaÃ§Ã£o de cerÃ¢micas pelo Museu de Etnologia em Lisboa, que possui a maior coleÃ§Ã£o de\npeÃ§as indÃ­genas brasileiras da Europa.",
+                         "alternativas":  {
+                                              "A":  "ExposiÃ§Ã£o temporÃ¡ria de mÃ¡scaras africanas que compÃµem o acervo do Museu de Cais de Branly, na FranÃ§a.",
+                                              "B":  "Retorno ao Brasil do Manto TupinambÃ¡, que ficou exposto por mais de 300Â anos no Museu Nacional\nda Dinamarca.",
+                                              "C":  "AquisiÃ§Ã£o, por colecionadores particulares, de artefatos maias que foram negociados em leilÃ£o\ninternacional nos Estados Unidos.",
+                                              "D":  "DigitalizaÃ§Ã£o de cerÃ¢micas pelo Museu de Etnologia em Lisboa, que possui a maior coleÃ§Ã£o de\npeÃ§as indÃ­genas brasileiras da Europa."
+                                          },
+                         "gabarito":  null,
+                         "tipo_questao":  "objetiva",
+                         "anulada":  false,
+                         "area":  "geral",
+                         "curso":  "administraÃ§Ã£o",
+                         "ano":  2025,
+                         "tipo_prova":  "FG",
+                         "objetos_conhecimento":  [
+
+                                                  ],
+                         "competencias":  [
+
+                                          ],
+                         "formulas_latex":  [
+
+                                            ],
+                         "diagramas_mermaid":  [
+
+                                               ],
+                         "tabelas_markdown":  [
+
+                                              ],
+                         "pdf_origem":  "bcb90df6-35ae-40e6-8a08-8d51cd60cce5_2025_administracao_PV_1.pdf",
+                         "pagina_origem":  6,
+                         "texto_completo":  "O nÃºmero crescente de negociaÃ§Ãµes exitosas para a repatriaÃ§Ã£o de bens culturais no mundo mostra que se\ntrata de uma ideia propÃ­cia ao nosso tempo, afirmou o diplomata Marco AntÃ´nio Nakata, diretor do Instituto\nGuimarÃ£esÂ Rosa, Ã³rgÃ£o do MinistÃ©rio das RelaÃ§Ãµes Exteriores voltado para a diplomacia cultural. As negociaÃ§Ãµes\nde restituiÃ§Ã£o se dÃ£o de maneiras variadas e nem sempre partem dos governos; por vezes, comunidades locais\npedem a restituiÃ§Ã£o de objetos sagrados ou, no caso de fÃ³sseis, a comunidade cientÃ­fica nacional seÂ mobiliza.\nHÃ¡, ainda, casos de museus e universidades que, por iniciativa prÃ³pria, fazem a devoluÃ§Ã£o.\nDisponÃ­vel em: https://g1.globo.com/ciencia/noticia/2023/07/23/. Acesso em: 17Â jul. 2025 (adaptado).\nConsiderando o texto apresentado, que faz referÃªncia a um movimento mundial que defende a\nreterritorializaÃ§Ã£o de objetos histÃ³ricos, culturais e paleontolÃ³gicos retirados dos seus paÃ­ses de origem\ndurante a colonizaÃ§Ã£o ou ilegalmente comercializados nas Ãºltimas dÃ©cadas, assinale a opÃ§Ã£o que apresenta\num caso de reterritorializaÃ§Ã£o ocorrido nos Ãºltimos anos.\nA\t ExposiÃ§Ã£o temporÃ¡ria de mÃ¡scaras africanas que compÃµem o acervo do Museu de Cais de Branly, na FranÃ§a.\nB\t Retorno ao Brasil do Manto TupinambÃ¡, que ficou exposto por mais de 300Â anos no Museu Nacional\nda Dinamarca.\nC\t AquisiÃ§Ã£o, por colecionadores particulares, de artefatos maias que foram negociados em leilÃ£o\ninternacional nos Estados Unidos.\nD\tDigitalizaÃ§Ã£o de cerÃ¢micas pelo Museu de Etnologia em Lisboa, que possui a maior coleÃ§Ã£o de\npeÃ§as indÃ­genas brasileiras da Europa.",
+                         "destaques":  {
+
+                                       }
+                     },
+                     {
+                         "id":  "c790cd5a209960fdf2b264c374ff5cc565699601afa2cbdf3903e6ae32a789c2",
+                         "texto_base":  "",
+                         "enunciado":  "A diÃ¡spora cientÃ­fica Ã© composta por pesquisadores com mestrado, doutorado ou pÃ³s-doutorado que\ndeixam o paÃ­s e nÃ£o retornam. Uma pesquisa financiada pela FundaÃ§Ã£o de Amparo Ã  Pesquisa do Estado\nde SÃ£o Paulo (Fapesp) analisou a diÃ¡spora cientÃ­fica brasileira a partir de uma amostra de 1Â 200Â pessoas\nem vÃ¡rios paÃ­ses. Ao todo, 67% disseram estar no exterior trabalhando, 31% estavam estudando e 2%\nnÃ£o estavam nem estudando, nem trabalhando. Apenas 12% estavam desempregados quando saÃ­ram\ndo Brasil. EntreÂ aqueles que querem retornar ao paÃ­s, muitos nÃ£o o fazem por falta de oportunidade.\nAÂ ideia de repatriaÃ§Ã£o Ã© relevante para aqueles que querem retornar, mas ela nÃ£o Ã© compreendida como\numa opÃ§Ã£o Ãºnica para todos os casos. A migraÃ§Ã£o nÃ£o Ã© considerada uma perda permanente para o PaÃ­s\nse o membro da diÃ¡spora continuar contribuindo para a realizaÃ§Ã£o de pesquisas nacionais. Podem ser\nestabelecidas estratÃ©gias de engajamento com os membros da diÃ¡spora, que vÃ£o alÃ©m de seu retorno\nfÃ­sico ao paÃ­s de origem.\nDisponÃ­vel em: https://theconversation.com/. Acesso em: 2Â jun. 2025 (adaptado).\nConsiderando o texto, assinale a opÃ§Ã£o que apresenta uma estratÃ©gia adequada para motivar\npesquisadores que migraram do Brasil para o exterior a continuarem colaborando para o desenvolvimento\nda ciÃªncia, da inovaÃ§Ã£o e da tecnologia do paÃ­s.\nA\t Implementar um sistema de mentoria por meio do qual os membros da diÃ¡spora preparem estudantes\nbrasileiros para trabalharem em instituiÃ§Ãµes de pesquisa no exterior.\nB\t Promover iniciativas de reconexÃ£o dos membros da diÃ¡spora com as atividades cientÃ­ficas no Brasil,\ncom vistas ao seu retorno ao PaÃ­s ou Ã  sua cooperaÃ§Ã£o com instituiÃ§Ãµes de pesquisa nacionais.\nC\t Criar um programa governamental que busque reduzir o desemprego de profissionais com mestrado,\ndoutorado ou pÃ³s-doutorado no Brasil, principal causa da migraÃ§Ã£o dessas pessoas para outros paÃ­ses.\nD\t Desestimular o deslocamento de novos pesquisadores por meio de leis que incentivem a permanÃªncia\nem seu local de formaÃ§Ã£o, de modo a contribuir para o desenvolvimento cientÃ­fico e tecnolÃ³gico nacional.",
+                         "alternativas":  {
+                                              "A":  "Implementar um sistema de mentoria por meio do qual os membros da diÃ¡spora preparem estudantes\nbrasileiros para trabalharem em instituiÃ§Ãµes de pesquisa no exterior.",
+                                              "B":  "Promover iniciativas de reconexÃ£o dos membros da diÃ¡spora com as atividades cientÃ­ficas no Brasil,\ncom vistas ao seu retorno ao PaÃ­s ou Ã  sua cooperaÃ§Ã£o com instituiÃ§Ãµes de pesquisa nacionais.",
+                                              "C":  "Criar um programa governamental que busque reduzir o desemprego de profissionais com mestrado,\ndoutorado ou pÃ³s-doutorado no Brasil, principal causa da migraÃ§Ã£o dessas pessoas para outros paÃ­ses.",
+                                              "D":  "Desestimular o deslocamento de novos pesquisadores por meio de leis que incentivem a permanÃªncia\nem seu local de formaÃ§Ã£o, de modo a contribuir para o desenvolvimento cientÃ­fico e tecnolÃ³gico nacional."
+                                          },
+                         "gabarito":  null,
+                         "tipo_questao":  "objetiva",
+                         "anulada":  false,
+                         "area":  "geral",
+                         "curso":  "administraÃ§Ã£o",
+                         "ano":  2025,
+                         "tipo_prova":  "FG",
+                         "objetos_conhecimento":  [
+
+                                                  ],
+                         "competencias":  [
+
+                                          ],
+                         "formulas_latex":  [
+
+                                            ],
+                         "diagramas_mermaid":  [
+
+                                               ],
+                         "tabelas_markdown":  [
+
+                                              ],
+                         "pdf_origem":  "bcb90df6-35ae-40e6-8a08-8d51cd60cce5_2025_administracao_PV_1.pdf",
+                         "pagina_origem":  9,
+                         "texto_completo":  "A diÃ¡spora cientÃ­fica Ã© composta por pesquisadores com mestrado, doutorado ou pÃ³s-doutorado que\ndeixam o paÃ­s e nÃ£o retornam. Uma pesquisa financiada pela FundaÃ§Ã£o de Amparo Ã  Pesquisa do Estado\nde SÃ£o Paulo (Fapesp) analisou a diÃ¡spora cientÃ­fica brasileira a partir de uma amostra de 1Â 200Â pessoas\nem vÃ¡rios paÃ­ses. Ao todo, 67% disseram estar no exterior trabalhando, 31% estavam estudando e 2%\nnÃ£o estavam nem estudando, nem trabalhando. Apenas 12% estavam desempregados quando saÃ­ram\ndo Brasil. EntreÂ aqueles que querem retornar ao paÃ­s, muitos nÃ£o o fazem por falta de oportunidade.\nAÂ ideia de repatriaÃ§Ã£o Ã© relevante para aqueles que querem retornar, mas ela nÃ£o Ã© compreendida como\numa opÃ§Ã£o Ãºnica para todos os casos. A migraÃ§Ã£o nÃ£o Ã© considerada uma perda permanente para o PaÃ­s\nse o membro da diÃ¡spora continuar contribuindo para a realizaÃ§Ã£o de pesquisas nacionais. Podem ser\nestabelecidas estratÃ©gias de engajamento com os membros da diÃ¡spora, que vÃ£o alÃ©m de seu retorno\nfÃ­sico ao paÃ­s de origem.\nDisponÃ­vel em: https://theconversation.com/. Acesso em: 2Â jun. 2025 (adaptado).\nConsiderando o texto, assinale a opÃ§Ã£o que apresenta uma estratÃ©gia adequada para motivar\npesquisadores que migraram do Brasil para o exterior a continuarem colaborando para o desenvolvimento\nda ciÃªncia, da inovaÃ§Ã£o e da tecnologia do paÃ­s.\nA\t Implementar um sistema de mentoria por meio do qual os membros da diÃ¡spora preparem estudantes\nbrasileiros para trabalharem em instituiÃ§Ãµes de pesquisa no exterior.\nB\t Promover iniciativas de reconexÃ£o dos membros da diÃ¡spora com as atividades cientÃ­ficas no Brasil,\ncom vistas ao seu retorno ao PaÃ­s ou Ã  sua cooperaÃ§Ã£o com instituiÃ§Ãµes de pesquisa nacionais.\nC\t Criar um programa governamental que busque reduzir o desemprego de profissionais com mestrado,\ndoutorado ou pÃ³s-doutorado no Brasil, principal causa da migraÃ§Ã£o dessas pessoas para outros paÃ­ses.\nD\t Desestimular o deslocamento de novos pesquisadores por meio de leis que incentivem a permanÃªncia\nem seu local de formaÃ§Ã£o, de modo a contribuir para o desenvolvimento cientÃ­fico e tecnolÃ³gico nacional.",
+                         "destaques":  {
+
+                                       }
+                     },
+                     {
+                         "id":  "28fb8b01d527e9d425153355449666463196d1243a5e4cc4a860753be2149fa1",
+                         "texto_base":  "",
+                         "enunciado":  "TEXTO 1\nComo resposta Ã s mudanÃ§as climÃ¡ticas, o Brasil tem ampliado o uso de fontes renovÃ¡veis, como\nbiocombustÃ­veis e as fontes eÃ³lica e solar. No entanto, para criar uma trajetÃ³ria progressiva de\nsustentabilidade ao longo do tempo, o PaÃ­s precisa considerar as relaÃ§Ãµes socioeconÃ´micas e ambientais,\nalÃ©m das alteraÃ§Ãµes na base tecnolÃ³gica. Para isso, Ã© fundamental considerar os impactos que a transiÃ§Ã£o\nenergÃ©tica pode causar nas comunidades vulnerÃ¡veis. Esses impactos podem ser positivos, mas tambÃ©m\npodem aprofundar as desigualdades vivenciadas por essas comunidades.\nDisponÃ­vel em: https://www.epe.gov.br. Acesso em: 8Â jun. 2025 (adaptado).\nTEXTO 2\nIniciada em meados de 2021, a instalaÃ§Ã£o de um parque solar no municÃ­pio de Santa Luzia passou a\nimpactar a comunidade quilombola de Pitombeira, situada no municÃ­pio vizinho de VÃ¡rzea, no semiÃ¡rido\nparaibano. Moradores passaram a sentir os impactos do desmatamento da vegetaÃ§Ã£o nativa da Caatinga:\ndeslocamento e(ou) morte de animais silvestres; aumento do trÃ¢nsito e de pessoas âde foraâ; rachaduras\nde casas e cisternas, em razÃ£o das explosÃµes que foram realizadas durante a instalaÃ§Ã£o dos painÃ©is solares.\nConforme uma lideranÃ§a quilombola, os impactos serÃ£o sentidos a curto, mÃ©dio e longo prazo. Estima-se\nque 335Â hectares de mata nativa de Caatinga tenham sido completamente desmatados para a construÃ§Ã£o do\nparque mencionado. Houve o aterramento de riachos, aÃ§udes e lagoas no interior das fazendas, associado\na aÃ§Ãµes de compactaÃ§Ã£o e impermeabilizaÃ§Ã£o do solo.\nCAVALCANTE, L. V. et al. As contradiÃ§Ãµes da energia renovÃ¡vel no SemiÃ¡rido: o caso da injustiÃ§a\nambiental produzida por empreendimento de energia solar na Comunidade Quilombola\nPitombeira (ParaÃ­ba â Brasil). Revista Nera, v. 28, n. 1, 2025 (adaptado).\nCom base nos Textos 1 e 2, assinale a opÃ§Ã£o que apresenta trÃªs fatores relativos Ã  transiÃ§Ã£o energÃ©tica\nque agravam as condiÃ§Ãµes de vida de comunidades vulnerÃ¡veis.\nA\t Aumento descontrolado da fauna, perda de empregos e violaÃ§Ã£o dos direitos humanos.\nB\t Desenvolvimento de economia circular, deslocamento populacional e conflitos sociais.\nC\t Necessidade de requalificaÃ§Ã£o profissional, perda de territÃ³rios e desequilÃ­brio ambiental.\nD\t ValorizaÃ§Ã£o do conhecimento cientÃ­fico, aumento da resiliÃªncia ambiental e ausÃªncia de participaÃ§Ã£o social.",
+                         "alternativas":  {
+                                              "A":  "Aumento descontrolado da fauna, perda de empregos e violaÃ§Ã£o dos direitos humanos.",
+                                              "B":  "Desenvolvimento de economia circular, deslocamento populacional e conflitos sociais.",
+                                              "C":  "Necessidade de requalificaÃ§Ã£o profissional, perda de territÃ³rios e desequilÃ­brio ambiental.",
+                                              "D":  "ValorizaÃ§Ã£o do conhecimento cientÃ­fico, aumento da resiliÃªncia ambiental e ausÃªncia de participaÃ§Ã£o social."
+                                          },
+                         "gabarito":  null,
+                         "tipo_questao":  "objetiva",
+                         "anulada":  false,
+                         "area":  "geral",
+                         "curso":  "administraÃ§Ã£o",
+                         "ano":  2025,
+                         "tipo_prova":  "FG",
+                         "objetos_conhecimento":  [
+
+                                                  ],
+                         "competencias":  [
+
+                                          ],
+                         "formulas_latex":  [
+
+                                            ],
+                         "diagramas_mermaid":  [
+
+                                               ],
+                         "tabelas_markdown":  [
+
+                                              ],
+                         "pdf_origem":  "bcb90df6-35ae-40e6-8a08-8d51cd60cce5_2025_administracao_PV_1.pdf",
+                         "pagina_origem":  2,
+                         "texto_completo":  "TEXTO 1\nComo resposta Ã s mudanÃ§as climÃ¡ticas, o Brasil tem ampliado o uso de fontes renovÃ¡veis, como\nbiocombustÃ­veis e as fontes eÃ³lica e solar. No entanto, para criar uma trajetÃ³ria progressiva de\nsustentabilidade ao longo do tempo, o PaÃ­s precisa considerar as relaÃ§Ãµes socioeconÃ´micas e ambientais,\nalÃ©m das alteraÃ§Ãµes na base tecnolÃ³gica. Para isso, Ã© fundamental considerar os impactos que a transiÃ§Ã£o\nenergÃ©tica pode causar nas comunidades vulnerÃ¡veis. Esses impactos podem ser positivos, mas tambÃ©m\npodem aprofundar as desigualdades vivenciadas por essas comunidades.\nDisponÃ­vel em: https://www.epe.gov.br. Acesso em: 8Â jun. 2025 (adaptado).\nTEXTO 2\nIniciada em meados de 2021, a instalaÃ§Ã£o de um parque solar no municÃ­pio de Santa Luzia passou a\nimpactar a comunidade quilombola de Pitombeira, situada no municÃ­pio vizinho de VÃ¡rzea, no semiÃ¡rido\nparaibano. Moradores passaram a sentir os impactos do desmatamento da vegetaÃ§Ã£o nativa da Caatinga:\ndeslocamento e(ou) morte de animais silvestres; aumento do trÃ¢nsito e de pessoas âde foraâ; rachaduras\nde casas e cisternas, em razÃ£o das explosÃµes que foram realizadas durante a instalaÃ§Ã£o dos painÃ©is solares.\nConforme uma lideranÃ§a quilombola, os impactos serÃ£o sentidos a curto, mÃ©dio e longo prazo. Estima-se\nque 335Â hectares de mata nativa de Caatinga tenham sido completamente desmatados para a construÃ§Ã£o do\nparque mencionado. Houve o aterramento de riachos, aÃ§udes e lagoas no interior das fazendas, associado\na aÃ§Ãµes de compactaÃ§Ã£o e impermeabilizaÃ§Ã£o do solo.\nCAVALCANTE, L. V. et al. As contradiÃ§Ãµes da energia renovÃ¡vel no SemiÃ¡rido: o caso da injustiÃ§a\nambiental produzida por empreendimento de energia solar na Comunidade Quilombola\nPitombeira (ParaÃ­ba â Brasil). Revista Nera, v. 28, n. 1, 2025 (adaptado).\nCom base nos Textos 1 e 2, assinale a opÃ§Ã£o que apresenta trÃªs fatores relativos Ã  transiÃ§Ã£o energÃ©tica\nque agravam as condiÃ§Ãµes de vida de comunidades vulnerÃ¡veis.\nA\t Aumento descontrolado da fauna, perda de empregos e violaÃ§Ã£o dos direitos humanos.\nB\t Desenvolvimento de economia circular, deslocamento populacional e conflitos sociais.\nC\t Necessidade de requalificaÃ§Ã£o profissional, perda de territÃ³rios e desequilÃ­brio ambiental.\nD\t ValorizaÃ§Ã£o do conhecimento cientÃ­fico, aumento da resiliÃªncia ambiental e ausÃªncia de participaÃ§Ã£o social.",
+                         "destaques":  {
+
+                                       }
+                     },
+                     {
+                         "id":  "2f8e16f1e7e4af39c152d8cb78b6bf8b3e03ba24aa6dc99e42010e383932e3e7",
+                         "texto_base":  "",
+                         "enunciado":  "TEXTO 1\nArt. 1Âº Ã instituÃ­da a Lei Brasileira de InclusÃ£o da Pessoa com DeficiÃªncia (Estatuto da Pessoa com DeficiÃªncia),\ndestinada a assegurar e a promover, em condiÃ§Ãµes de igualdade, o exercÃ­cio dos direitos e das liberdades\nfundamentais por pessoa com deficiÃªncia, visando Ã  sua inclusÃ£o social e seu exercÃ­cio de cidadania.\nDisponÃ­vel em: https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13146.htm.\nAcesso em: 25Â maio 2025 (adaptado).\nTEXTO 2\nNo caso da cultura, a lei voltou-se diretamente Ã  promoÃ§Ã£o daquilo que conhecemos como acessibilidade\ncultural, que pode ser compreendida como um conjunto de medidas que visam Ã  eliminaÃ§Ã£o de barreiras\ne Ã  promoÃ§Ã£o da participaÃ§Ã£o plena das pessoas com deficiÃªncia em polÃ­ticas, programas, projetos e aÃ§Ãµes\nculturais. Essas aÃ§Ãµes propiciam Ã  pessoa com deficiÃªncia ou com mobilidade reduzida a possibilidade de\nviver de forma independente e exercer seus direitos culturais.\nDisponÃ­vel em: https://www.gov.br/cultura. Acesso em: 25Â maio. 2025 (adaptado).\nA partir das informaÃ§Ãµes apresentadas, Ã© correto afirmar que a acessibilidade cultural Ã© efetivada nÃ£o\nsomente com o acesso de pessoas com deficiÃªncia a bens culturais, mas tambÃ©m com a\nA\t inclusÃ£o dessas pessoas no mercado de trabalho, por meio de sua atuaÃ§Ã£o como produtoras de cultura.\nB\t restriÃ§Ã£o de acesso e participaÃ§Ã£o dessas pessoas em eventos de arte e cultura nos quais ocorram\ngrandes aglomeraÃ§Ãµes.\nC\t criaÃ§Ã£o de eventos voltados a pÃºblicos formados por essas pessoas, a fim de manter a exclusividade\nde seu acesso aos bens culturais.\nD\t manutenÃ§Ã£o de polÃ­ticas de acessibilidade, as quais dispensam a participaÃ§Ã£o da sociedade civil e da\niniciativa privada, por se tratar de responsabilidade do Estado.",
+                         "alternativas":  {
+                                              "A":  "inclusÃ£o dessas pessoas no mercado de trabalho, por meio de sua atuaÃ§Ã£o como produtoras de cultura.",
+                                              "B":  "restriÃ§Ã£o de acesso e participaÃ§Ã£o dessas pessoas em eventos de arte e cultura nos quais ocorram\ngrandes aglomeraÃ§Ãµes.",
+                                              "C":  "criaÃ§Ã£o de eventos voltados a pÃºblicos formados por essas pessoas, a fim de manter a exclusividade\nde seu acesso aos bens culturais.",
+                                              "D":  "manutenÃ§Ã£o de polÃ­ticas de acessibilidade, as quais dispensam a participaÃ§Ã£o da sociedade civil e da\niniciativa privada, por se tratar de responsabilidade do Estado."
+                                          },
+                         "gabarito":  null,
+                         "tipo_questao":  "objetiva",
+                         "anulada":  false,
+                         "area":  "geral",
+                         "curso":  "administraÃ§Ã£o",
+                         "ano":  2025,
+                         "tipo_prova":  "FG",
+                         "objetos_conhecimento":  [
+
+                                                  ],
+                         "competencias":  [
+
+                                          ],
+                         "formulas_latex":  [
+
+                                            ],
+                         "diagramas_mermaid":  [
+
+                                               ],
+                         "tabelas_markdown":  [
+
+                                              ],
+                         "pdf_origem":  "bcb90df6-35ae-40e6-8a08-8d51cd60cce5_2025_administracao_PV_1.pdf",
+                         "pagina_origem":  3,
+                         "texto_completo":  "TEXTO 1\nArt. 1Âº Ã instituÃ­da a Lei Brasileira de InclusÃ£o da Pessoa com DeficiÃªncia (Estatuto da Pessoa com DeficiÃªncia),\ndestinada a assegurar e a promover, em condiÃ§Ãµes de igualdade, o exercÃ­cio dos direitos e das liberdades\nfundamentais por pessoa com deficiÃªncia, visando Ã  sua inclusÃ£o social e seu exercÃ­cio de cidadania.\nDisponÃ­vel em: https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13146.htm.\nAcesso em: 25Â maio 2025 (adaptado).\nTEXTO 2\nNo caso da cultura, a lei voltou-se diretamente Ã  promoÃ§Ã£o daquilo que conhecemos como acessibilidade\ncultural, que pode ser compreendida como um conjunto de medidas que visam Ã  eliminaÃ§Ã£o de barreiras\ne Ã  promoÃ§Ã£o da participaÃ§Ã£o plena das pessoas com deficiÃªncia em polÃ­ticas, programas, projetos e aÃ§Ãµes\nculturais. Essas aÃ§Ãµes propiciam Ã  pessoa com deficiÃªncia ou com mobilidade reduzida a possibilidade de\nviver de forma independente e exercer seus direitos culturais.\nDisponÃ­vel em: https://www.gov.br/cultura. Acesso em: 25Â maio. 2025 (adaptado).\nA partir das informaÃ§Ãµes apresentadas, Ã© correto afirmar que a acessibilidade cultural Ã© efetivada nÃ£o\nsomente com o acesso de pessoas com deficiÃªncia a bens culturais, mas tambÃ©m com a\nA\t inclusÃ£o dessas pessoas no mercado de trabalho, por meio de sua atuaÃ§Ã£o como produtoras de cultura.\nB\t restriÃ§Ã£o de acesso e participaÃ§Ã£o dessas pessoas em eventos de arte e cultura nos quais ocorram\ngrandes aglomeraÃ§Ãµes.\nC\t criaÃ§Ã£o de eventos voltados a pÃºblicos formados por essas pessoas, a fim de manter a exclusividade\nde seu acesso aos bens culturais.\nD\t manutenÃ§Ã£o de polÃ­ticas de acessibilidade, as quais dispensam a participaÃ§Ã£o da sociedade civil e da\niniciativa privada, por se tratar de responsabilidade do Estado.",
+                         "destaques":  {
+
+                                       }
+                     },
+                     {
+                         "id":  "4f8696c3f59375c679e7334c8cfc6f02b562b2bae155d03ed7808413cceb2938",
+                         "texto_base":  "",
+                         "enunciado":  "TEXTO 1\nA escala de trabalho Ã© um elemento fundamental na organizaÃ§Ã£o das atividades laborais e corresponde ao\nperÃ­odo em que o trabalhador estÃ¡ Ã  disposiÃ§Ã£o da empresa. Ela determina as horas de trabalho, os dias da\nsemana e os turnos de trabalho. No Brasil, sÃ£o utilizados diversos tipos de escala, que variam conforme a\nnatureza da funÃ§Ã£o e as necessidades operacionais da empresa. No entanto, todas devem respeitar os limites\nimpostos pela legislaÃ§Ã£o vigente, que indica uma jornada de trabalho mÃ¡xima de 44Â horas semanais e de\n220Â horas mensais, exceto em casos previstos em convenÃ§Ãµes coletivas ou acordos de trabalho. ÃÂ importante\nressaltar que a escolha do modelo de escala influencia diretamente a produtividade e o bem-estar das\npessoas. Exemplo disso sÃ£o as crÃ­ticas crescentes que a escala de trabalho 6x1 (correspondente a 6Â dias\nde trabalho e 1Â dia de folga, por semana) tem recebido, pelos efeitos que ela promove sobre a saÃºde,\naÂ produtividade e a vida pessoal dos trabalhadores.\nECODEBATE. Escala de trabalho 6x1Â Ã© desumana e ineficiente. DisponÃ­vel em:\nhttps://www.ecodebate.com.br/. Acesso em: 3Â jun. 2025 (adaptado).\nTEXTO 2\nDÃ¡ nova redaÃ§Ã£o ao inciso XIII do artigo 7Âº da ConstituiÃ§Ã£o Federal para dispor sobre a reduÃ§Ã£o da jornada\nde trabalho para quatro dias por semana no Brasil.\n[...]\nXIII â duraÃ§Ã£o do trabalho normal nÃ£o superior a oito horas diÃ¡rias e trinta e seis horas semanais, com\njornada de trabalho de quatro dias por semana, facultada a compensaÃ§Ã£o de horÃ¡rios e a reduÃ§Ã£o de\njornada, mediante acordo ou convenÃ§Ã£o coletiva de trabalho.\nBRASIL. Proposta de Emenda Ã  ConstituiÃ§Ã£o n. 8Â d . DisponÃ­vel em:\nhttps://www.congressonacional.leg.br/. Acesso em: 4Â set. 2025.\nEsta Emenda Ã  ConstituiÃ§Ã£o Ã© um passo importante na construÃ§Ã£o de um mercado de trabalho mais justo,\nsustentÃ¡vel e adaptÃ¡vel Ã s rÃ¡pidas mudanÃ§as do sÃ©culo XXI, assegurando que o progresso econÃ´mico do\nBrasil seja alcanÃ§ado de maneira inclusiva e equitativa, respeitando as necessidades e o bem-estar de sua\nforÃ§a de trabalho.\nA partir do exposto nos Textos 1Â e 2, assinale a opÃ§Ã£o correta, quanto ao impacto de diferentes escalas de\ntrabalho na vida do trabalhador.\nA\t A escala 4x3, em comparaÃ§Ã£o com as escalas 6x1Â e 5x2, possibilita que o trabalhador tenha mais dias\nde descanso, o que pode aumentar sua motivaÃ§Ã£o e produtividade.\nB\t A escala 6x1, em comparaÃ§Ã£o com as escalas 5x2Â e 4x3, gera naturalmente trabalhadores mais\nprodutivos, pois possibilita que as pessoas trabalhem mais dias por semana.\nC\t A escala 6x1, em comparaÃ§Ã£o com as escalas 5x2Â e 4x3, garante uma menor rotatividade de\ntrabalhadores nas empresas, o que permite maior seguranÃ§a e estabilidade de emprego.\nD\t A escala 5x2, em comparaÃ§Ã£o com as escalas 6x1Â e 4x3, Ã© mais utilizada nas empresas do PaÃ­s,\noferecendo ao trabalhador dias fixos de descanso aos finais de semana, por determinaÃ§Ã£o legal.",
+                         "alternativas":  {
+                                              "A":  "A escala 4x3, em comparaÃ§Ã£o com as escalas 6x1Â e 5x2, possibilita que o trabalhador tenha mais dias\nde descanso, o que pode aumentar sua motivaÃ§Ã£o e produtividade.",
+                                              "B":  "A escala 6x1, em comparaÃ§Ã£o com as escalas 5x2Â e 4x3, gera naturalmente trabalhadores mais\nprodutivos, pois possibilita que as pessoas trabalhem mais dias por semana.",
+                                              "C":  "A escala 6x1, em comparaÃ§Ã£o com as escalas 5x2Â e 4x3, garante uma menor rotatividade de\ntrabalhadores nas empresas, o que permite maior seguranÃ§a e estabilidade de emprego.",
+                                              "D":  "A escala 5x2, em comparaÃ§Ã£o com as escalas 6x1Â e 4x3, Ã© mais utilizada nas empresas do PaÃ­s,\noferecendo ao trabalhador dias fixos de descanso aos finais de semana, por determinaÃ§Ã£o legal."
+                                          },
+                         "gabarito":  null,
+                         "tipo_questao":  "objetiva",
+                         "anulada":  false,
+                         "area":  "geral",
+                         "curso":  "administraÃ§Ã£o",
+                         "ano":  2025,
+                         "tipo_prova":  "FG",
+                         "objetos_conhecimento":  [
+
+                                                  ],
+                         "competencias":  [
+
+                                          ],
+                         "formulas_latex":  [
+
+                                            ],
+                         "diagramas_mermaid":  [
+
+                                               ],
+                         "tabelas_markdown":  [
+
+                                              ],
+                         "pdf_origem":  "bcb90df6-35ae-40e6-8a08-8d51cd60cce5_2025_administracao_PV_1.pdf",
+                         "pagina_origem":  10,
+                         "texto_completo":  "TEXTO 1\nA escala de trabalho Ã© um elemento fundamental na organizaÃ§Ã£o das atividades laborais e corresponde ao\nperÃ­odo em que o trabalhador estÃ¡ Ã  disposiÃ§Ã£o da empresa. Ela determina as horas de trabalho, os dias da\nsemana e os turnos de trabalho. No Brasil, sÃ£o utilizados diversos tipos de escala, que variam conforme a\nnatureza da funÃ§Ã£o e as necessidades operacionais da empresa. No entanto, todas devem respeitar os limites\nimpostos pela legislaÃ§Ã£o vigente, que indica uma jornada de trabalho mÃ¡xima de 44Â horas semanais e de\n220Â horas mensais, exceto em casos previstos em convenÃ§Ãµes coletivas ou acordos de trabalho. ÃÂ importante\nressaltar que a escolha do modelo de escala influencia diretamente a produtividade e o bem-estar das\npessoas. Exemplo disso sÃ£o as crÃ­ticas crescentes que a escala de trabalho 6x1 (correspondente a 6Â dias\nde trabalho e 1Â dia de folga, por semana) tem recebido, pelos efeitos que ela promove sobre a saÃºde,\naÂ produtividade e a vida pessoal dos trabalhadores.\nECODEBATE. Escala de trabalho 6x1Â Ã© desumana e ineficiente. DisponÃ­vel em:\nhttps://www.ecodebate.com.br/. Acesso em: 3Â jun. 2025 (adaptado).\nTEXTO 2\nDÃ¡ nova redaÃ§Ã£o ao inciso XIII do artigo 7Âº da ConstituiÃ§Ã£o Federal para dispor sobre a reduÃ§Ã£o da jornada\nde trabalho para quatro dias por semana no Brasil.\n[...]\nXIII â duraÃ§Ã£o do trabalho normal nÃ£o superior a oito horas diÃ¡rias e trinta e seis horas semanais, com\njornada de trabalho de quatro dias por semana, facultada a compensaÃ§Ã£o de horÃ¡rios e a reduÃ§Ã£o de\njornada, mediante acordo ou convenÃ§Ã£o coletiva de trabalho.\nBRASIL. Proposta de Emenda Ã  ConstituiÃ§Ã£o n. 8Â d . DisponÃ­vel em:\nhttps://www.congressonacional.leg.br/. Acesso em: 4Â set. 2025.\nEsta Emenda Ã  ConstituiÃ§Ã£o Ã© um passo importante na construÃ§Ã£o de um mercado de trabalho mais justo,\nsustentÃ¡vel e adaptÃ¡vel Ã s rÃ¡pidas mudanÃ§as do sÃ©culo XXI, assegurando que o progresso econÃ´mico do\nBrasil seja alcanÃ§ado de maneira inclusiva e equitativa, respeitando as necessidades e o bem-estar de sua\nforÃ§a de trabalho.\nA partir do exposto nos Textos 1Â e 2, assinale a opÃ§Ã£o correta, quanto ao impacto de diferentes escalas de\ntrabalho na vida do trabalhador.\nA\t A escala 4x3, em comparaÃ§Ã£o com as escalas 6x1Â e 5x2, possibilita que o trabalhador tenha mais dias\nde descanso, o que pode aumentar sua motivaÃ§Ã£o e produtividade.\nB\t A escala 6x1, em comparaÃ§Ã£o com as escalas 5x2Â e 4x3, gera naturalmente trabalhadores mais\nprodutivos, pois possibilita que as pessoas trabalhem mais dias por semana.\nC\t A escala 6x1, em comparaÃ§Ã£o com as escalas 5x2Â e 4x3, garante uma menor rotatividade de\ntrabalhadores nas empresas, o que permite maior seguranÃ§a e estabilidade de emprego.\nD\t A escala 5x2, em comparaÃ§Ã£o com as escalas 6x1Â e 4x3, Ã© mais utilizada nas empresas do PaÃ­s,\noferecendo ao trabalhador dias fixos de descanso aos finais de semana, por determinaÃ§Ã£o legal.",
+                         "destaques":  {
+
+                                       }
+                     }
+                 ],
+    "origem":  "redis"
+}

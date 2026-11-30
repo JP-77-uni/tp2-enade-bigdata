@@ -1,0 +1,6 @@
+﻿{
+    "access_token":  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJlc3R1ZGFudGUiLCJwZXJmaWwiOiJlc3R1ZGFudGUiLCJqdGkiOiIyN2IzNDFmZS1hM2QyLTQ2ZGYtOWY5Ny01MzkwYjM5Y2FmOWQiLCJpYXQiOjE3OTU5ODQyOTQsImV4cCI6MTc5NTk5MTQ5NH0.a1FRC2Zh9_XBDrd0HI3Uwq-a8HnPEDHQAzIXC1P2sC4",
+    "token_type":  "bearer",
+    "usuario":  "estudante",
+    "perfil":  "estudante"
+}

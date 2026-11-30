@@ -1,4 +1,5 @@
 import json
+import os
 import time
 
 from confluent_kafka import Producer
@@ -8,11 +9,18 @@ from app.config import (
     KAFKA_QUESTION_TOPIC
 )
 
-
 erros_publicacao = []
 
 producer = Producer({
     "bootstrap.servers": KAFKA_BOOTSTRAP_SERVERS,
+    "security.protocol": "SASL_PLAINTEXT",
+    "sasl.mechanism": "GSSAPI",
+    "sasl.kerberos.service.name": "kafka",
+    "sasl.kerberos.principal": os.getenv(
+        "KERBEROS_BACKEND_PRINCIPAL",
+        "backend/backend@ENADE.LOCAL"
+    ),
+    "sasl.kerberos.keytab": "/etc/security/keytabs/backend.keytab",
     "enable.idempotence": True,
     "acks": "all",
     "retries": 10,
