@@ -1,0 +1,3470 @@
+﻿
+===== README.md =====
+# ENADE Distributed Search
+
+Plataforma distribuída para extração, indexação e pesquisa do acervo histórico de provas do ENADE.
+
+## 1. Objetivo
+
+Processar documentos PDF do ENADE, estruturar questões, publicar registros no Apache Kafka, indexá-los no Elasticsearch e disponibilizar pesquisas por meio de uma API REST e de uma interface web.
+
+## 2. Tecnologias
+
+- Python
+- FastAPI
+- Apache Kafka
+- Elasticsearch 8.17
+- Redis
+- React
+- Vite
+- OpenLDAP
+- Kerberos MIT
+- Docker Compose
+- Tesseract OCR
+
+## 3. Arquitetura
+
+O sistema contempla:
+
+1. Ingestão e extração de documentos.
+2. Mensageria distribuída com Kafka.
+3. Indexação e pesquisa com Elasticsearch.
+4. API REST e cache com Redis.
+5. Interface web com React.
+6. Autenticação de usuários com LDAP.
+7. Autenticação entre serviços com Kerberos.
+
+O Elasticsearch é acessado pela rede interna através do gateway Apache protegido por Kerberos. Sua porta 9200 não é publicada no host.
+
+## 4. Pré-requisitos
+
+- Docker Desktop ou Docker Engine.
+- Docker Compose V2.
+- Git.
+- Python 3.11 ou superior para ferramentas locais.
+- Visual Studio Code, opcional.
+
+## 5. Configuração
+
+Clone o repositório:
+
+```bash
+git clone URL_DO_REPOSITORIO
+cd tp2-enade-bigdata
+```
+
+Crie o arquivo de ambiente.
+
+Linux/macOS:
+
+```bash
+cp .env.example .env
+```
+
+Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Gere um segredo JWT:
+
+```bash
+python3 -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+No Windows:
+
+```powershell
+python -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+Configure o resultado em JWT_SECRET no arquivo .env.
+
+Substitua também todos os valores CHANGE_ME por senhas fortes e diferentes.
+
+Não versione o arquivo .env.
+
+## 6. Inicialização
+
+Valide a configuração:
+
+```bash
+docker compose config --quiet
+```
+
+Construa e inicialize os serviços:
+
+```bash
+docker compose up -d --build
+```
+
+Consulte os serviços:
+
+```bash
+docker compose ps
+```
+
+Consulte os logs:
+
+```bash
+docker compose logs -f
+```
+
+## 7. Endereços
+
+- Interface web: http://localhost:5174
+- API: http://localhost:8001
+- Swagger: http://localhost:8001/docs
+- Métricas da API: http://localhost:8001/metrics
+- Kafka: localhost:9092
+- Redis: localhost:6379
+- LDAP: localhost:389
+
+O Elasticsearch não possui porta publicada no host. Seu acesso ocorre internamente pelo gateway Kerberos.
+
+## 8. Autenticação
+
+Os usuários de laboratório são provisionados automaticamente pelo serviço ldap-seed.
+
+As senhas de estudante e professor são definidas por:
+
+- LDAP_STUDENT_PASSWORD
+- LDAP_TEACHER_PASSWORD
+
+A senha administrativa do LDAP é definida por LDAP_ADMIN_PASSWORD.
+
+As credenciais não devem ser armazenadas no repositório.
+
+## 9. Kerberos
+
+O serviço kerberos inicializa o banco de dados, cria os principals e gera os keytabs.
+
+Os keytabs são mantidos em volumes Docker nomeados e distribuídos aos serviços correspondentes.
+
+A configuração utiliza o realm ENADE.LOCAL.
+
+## 10. Pipeline
+
+1. Recepção dos documentos PDF.
+2. Extração e estruturação das questões.
+3. Publicação no Kafka.
+4. Consumo das mensagens pelo worker.
+5. Indexação no Elasticsearch.
+6. Consulta pela API.
+7. Cache das consultas frequentes no Redis.
+
+## 11. Testes
+
+Consulte a documentação da API em /docs.
+
+Verifique os containers:
+
+```bash
+docker compose ps
+```
+
+Consulte os logs de um serviço:
+
+```bash
+docker compose logs --tail=100 backend
+```
+
+Execute os testes do backend:
+
+```bash
+docker compose exec backend pytest -v
+```
+
+## 12. Segurança
+
+- Segredos são fornecidos por variáveis de ambiente.
+- JWT_SECRET não possui fallback inseguro.
+- Keytabs não são versionados.
+- O Elasticsearch não publica a porta 9200.
+- O gateway exige autenticação Kerberos.
+- O LDAP é provisionado automaticamente.
+- Os serviços internos utilizam a rede Docker.
+
+## 13. Avaliação experimental
+
+A avaliação deverá registrar:
+
+- Quantidade de PDFs processados.
+- Quantidade de questões indexadas.
+- Qualidade da extração em amostra de pelo menos 50 questões.
+- Vazão de ingestão.
+- Lag do consumidor Kafka.
+- Latências p50, p95 e p99.
+- Hit Rate do Redis.
+- Recuperação após falhas.
+- Idempotência do processamento.
+
+## 14. Autoria
+
+Projeto desenvolvido para a disciplina de Big Data do curso de Sistemas de Informação do Centro Universitário Católica de Quixadá.
+
+## 15. Fontes
+
+Os documentos do ENADE devem ser obtidos de fontes oficiais do INEP, respeitando as condições de utilização e atribuição aplicáveis.
+
+
+===== docker-compose.yml =====
+services:
+  kerberos:
+    build:
+      context: ./infrastructure/kerberos
+    container_name: enade-kerberos
+    hostname: kerberos
+    env_file:
+      - .env
+    environment:
+      KERBEROS_REALM: ${KERBEROS_REALM:-ENADE.LOCAL}
+    volumes:
+      - kerberos_data:/var/lib/krb5kdc
+      - kerberos_keytabs:/shared/keytabs
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - bash -c '</dev/tcp/127.0.0.1/88' && test -s /shared/keytabs/kafka.keytab && test -s /shared/keytabs/backend.keytab && test -s /shared/keytabs/worker.keytab && test -s /shared/keytabs/kafka-init.keytab && test -s /shared/keytabs/elasticsearch-gateway.keytab
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 20s
+    restart: unless-stopped
+
+  kafka-keytab-init:
+    image: alpine:3.20
+    container_name: enade-kafka-keytab-init
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -eu
+        test -s /source/kafka.keytab
+        cp /source/kafka.keytab /target/kafka.keytab
+        chown 1000:1000 /target/kafka.keytab
+        chmod 400 /target/kafka.keytab
+    volumes:
+      - kerberos_keytabs:/source:ro
+      - kafka_keytab_data:/target
+    depends_on:
+      kerberos:
+        condition: service_healthy
+    restart: "no"
+
+  kafka-init-keytab-init:
+    image: alpine:3.20
+    container_name: enade-kafka-init-keytab-init
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -eu
+        test -s /source/kafka-init.keytab
+        cp /source/kafka-init.keytab /target/kafka-init.keytab
+        chmod 400 /target/kafka-init.keytab
+    volumes:
+      - kerberos_keytabs:/source:ro
+      - kafka_init_keytab_data:/target
+    depends_on:
+      kerberos:
+        condition: service_healthy
+    restart: "no"
+
+  backend-keytab-init:
+    image: alpine:3.20
+    container_name: enade-backend-keytab-init
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -eu
+        test -s /source/backend.keytab
+        cp /source/backend.keytab /target/backend.keytab
+        chown 0:0 /target/backend.keytab
+        chmod 400 /target/backend.keytab
+    volumes:
+      - kerberos_keytabs:/source:ro
+      - backend_keytab_data:/target
+    depends_on:
+      kerberos:
+        condition: service_healthy
+    restart: "no"
+
+  worker-keytab-init:
+    image: alpine:3.20
+    container_name: enade-worker-keytab-init
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -eu
+        test -s /source/worker.keytab
+        cp /source/worker.keytab /target/worker.keytab
+        chown 0:0 /target/worker.keytab
+        chmod 400 /target/worker.keytab
+    volumes:
+      - kerberos_keytabs:/source:ro
+      - worker_keytab_data:/target
+    depends_on:
+      kerberos:
+        condition: service_healthy
+    restart: "no"
+
+  elasticsearch-gateway-keytab-init:
+    image: alpine:3.20
+    container_name: enade-elasticsearch-gateway-keytab-init
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -eu
+        test -s /source/elasticsearch-gateway.keytab
+        cp /source/elasticsearch-gateway.keytab /target/elasticsearch-gateway.keytab
+        chown 0:33 /target/elasticsearch-gateway.keytab
+        chmod 440 /target/elasticsearch-gateway.keytab
+    volumes:
+      - kerberos_keytabs:/source:ro
+      - gateway_keytab_data:/target
+    depends_on:
+      kerberos:
+        condition: service_healthy
+    restart: "no"
+
+  kafka:
+    image: apache/kafka:3.9.1
+    container_name: enade-kafka
+    hostname: kafka
+    ports:
+      - "${KAFKA_PORT:-9092}:9092"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: SASL_PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: SASL_PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,SASL_PLAINTEXT:SASL_PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: SASL_PLAINTEXT
+      KAFKA_SASL_ENABLED_MECHANISMS: GSSAPI
+      KAFKA_SASL_MECHANISM_INTER_BROKER_PROTOCOL: GSSAPI
+      KAFKA_SASL_KERBEROS_SERVICE_NAME: kafka
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_OPTS: "-Djava.security.auth.login.config=/etc/kafka/kafka_server_jaas.conf -Djava.security.krb5.conf=/etc/krb5.conf"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_NUM_PARTITIONS: 3
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+      - kafka_keytab_data:/etc/security/keytabs:ro
+      - ./infrastructure/kerberos/kafka_server_jaas.conf:/etc/kafka/kafka_server_jaas.conf:ro
+      - ./infrastructure/kerberos/config/krb5.conf:/etc/krb5.conf:ro
+    depends_on:
+      kerberos:
+        condition: service_healthy
+      kafka-keytab-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - bash -c '</dev/tcp/127.0.0.1/9092'
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+  kafka-init:
+    build:
+      context: ./infrastructure/kafka
+    container_name: enade-kafka-init
+    working_dir: /app
+    entrypoint: ["/bin/bash", "/app/client-entrypoint.sh"]
+    command:
+      - python
+      - -u
+      - /app/init-topics.py
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      KERBEROS_KAFKA_INIT_PRINCIPAL: ${KERBEROS_KAFKA_INIT_PRINCIPAL:-kafka-init/kafka-init@ENADE.LOCAL}
+      KRB5_PRINCIPAL: ${KERBEROS_KAFKA_INIT_PRINCIPAL:-kafka-init/kafka-init@ENADE.LOCAL}
+      KRB5_KEYTAB: /etc/security/keytabs/kafka-init.keytab
+      KRB5CCNAME: FILE:/tmp/krb5cc_kafka_init
+      KRB5_CONFIG: /etc/krb5.conf
+    volumes:
+      - ./infrastructure/kerberos/client-entrypoint.sh:/app/client-entrypoint.sh:ro
+      - ./infrastructure/kerberos/config/krb5.conf:/etc/krb5.conf:ro
+      - kafka_init_keytab_data:/etc/security/keytabs:ro
+    depends_on:
+      kerberos:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      kafka-init-keytab-init:
+        condition: service_completed_successfully
+    restart: "no"
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.17.3
+    container_name: enade-elasticsearch
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: "-Xms1g -Xmx1g"
+    expose:
+      - "9200"
+    volumes:
+      - elastic_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -fsS http://localhost:9200/_cluster/health
+      interval: 15s
+      timeout: 10s
+      retries: 15
+      start_period: 30s
+    restart: unless-stopped
+
+  elasticsearch-gateway:
+    build:
+      context: ./infrastructure/elasticsearch-gateway
+    container_name: enade-elasticsearch-gateway
+    hostname: elasticsearch-gateway
+    volumes:
+      - ./infrastructure/kerberos/config/krb5.conf:/etc/krb5.conf:ro
+      - gateway_keytab_data:/etc/security/keytabs:ro
+    depends_on:
+      kerberos:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+      elasticsearch-gateway-keytab-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - bash -c '</dev/tcp/127.0.0.1/8080'
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 10s
+    restart: unless-stopped
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: enade-redis
+    command: redis-server --appendonly yes
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test:
+        - CMD
+        - redis-cli
+        - ping
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  openldap:
+    image: osixia/openldap:1.5.0
+    container_name: enade-ldap
+    environment:
+      LDAP_ORGANISATION: ENADE
+      LDAP_DOMAIN: enade.local
+      LDAP_ADMIN_PASSWORD: ${LDAP_ADMIN_PASSWORD:?Defina LDAP_ADMIN_PASSWORD no arquivo .env}
+      LDAP_TLS: "false"
+    volumes:
+      - ldap_data:/var/lib/ldap
+      - ldap_config:/etc/ldap/slapd.d
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - ldapwhoami -x -H ldap://localhost -D "cn=admin,dc=enade,dc=local" -w "$$LDAP_ADMIN_PASSWORD" >/dev/null 2>&1
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 20s
+    ports:
+      - "${LDAP_PORT:-389}:389"
+    restart: unless-stopped
+
+  ldap-seed:
+    image: alpine:3.20
+    container_name: enade-ldap-seed
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - apk add --no-cache openldap-clients coreutils && exec /bin/sh /scripts/seed.sh
+    environment:
+      LDAP_SERVER: ldap://openldap:389
+      LDAP_ADMIN_DN: ${LDAP_ADMIN_DN:-cn=admin,dc=enade,dc=local}
+      LDAP_ADMIN_PASSWORD: ${LDAP_ADMIN_PASSWORD:?Defina LDAP_ADMIN_PASSWORD no arquivo .env}
+      LDAP_STUDENT_PASSWORD: ${LDAP_STUDENT_PASSWORD:?Defina LDAP_STUDENT_PASSWORD no arquivo .env}
+      LDAP_TEACHER_PASSWORD: ${LDAP_TEACHER_PASSWORD:?Defina LDAP_TEACHER_PASSWORD no arquivo .env}
+    volumes:
+      - ./infrastructure/ldap/seed.sh:/scripts/seed.sh:ro
+      - ./infrastructure/ldap/users.ldif:/scripts/users.ldif:ro
+    depends_on:
+      openldap:
+        condition: service_healthy
+    restart: "no"
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: app/Dockerfile
+    container_name: enade-api
+    env_file:
+      - .env
+    environment:
+      PYTHONPATH: /app
+      ELASTICSEARCH_URL: http://elasticsearch-gateway:8080
+      KERBEROS_BACKEND_PRINCIPAL: ${KERBEROS_BACKEND_PRINCIPAL:-backend/backend@ENADE.LOCAL}
+      KRB5_PRINCIPAL: ${KERBEROS_BACKEND_PRINCIPAL:-backend/backend@ENADE.LOCAL}
+      KRB5_KEYTAB: /etc/security/keytabs/backend.keytab
+      KRB5CCNAME: FILE:/tmp/krb5cc_backend
+      KRB5_CONFIG: /etc/krb5.conf
+      KRB5_AUTO_RENEW: "true"
+    entrypoint: ["/bin/bash", "/app/client-entrypoint.sh"]
+    command:
+      - uvicorn
+      - app.main:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+    ports:
+      - "${API_PORT:-8001}:8000"
+    volumes:
+      - ./data:/app/data
+      - ./tests:/app/tests:ro
+      - ./infrastructure/kerberos/client-entrypoint.sh:/app/client-entrypoint.sh:ro
+      - ./infrastructure/kerberos/elastic_auth.py:/app/elastic_auth.py:ro
+      - ./infrastructure/kerberos/config/krb5.conf:/etc/krb5.conf:ro
+      - backend_keytab_data:/etc/security/keytabs:ro
+    depends_on:
+      kerberos:
+        condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
+      elasticsearch-gateway:
+        condition: service_healthy
+      backend-keytab-init:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      ldap-seed:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -fsS http://localhost:8000/health
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: ./worker
+    container_name: enade-worker
+    env_file:
+      - .env
+    environment:
+      ELASTICSEARCH_URL: http://elasticsearch-gateway:8080
+      KERBEROS_WORKER_PRINCIPAL: ${KERBEROS_WORKER_PRINCIPAL:-worker/worker@ENADE.LOCAL}
+      KRB5_PRINCIPAL: ${KERBEROS_WORKER_PRINCIPAL:-worker/worker@ENADE.LOCAL}
+      KRB5_KEYTAB: /etc/security/keytabs/worker.keytab
+      KRB5CCNAME: FILE:/tmp/krb5cc_worker
+      KRB5_CONFIG: /etc/krb5.conf
+      KRB5_AUTO_RENEW: "true"
+    entrypoint: ["/bin/bash", "/app/client-entrypoint.sh"]
+    command:
+      - python
+      - -u
+      - consumer.py
+    volumes:
+      - ./infrastructure/kerberos/client-entrypoint.sh:/app/client-entrypoint.sh:ro
+      - ./infrastructure/kerberos/elastic_auth.py:/app/elastic_auth.py:ro
+      - ./infrastructure/kerberos/config/krb5.conf:/etc/krb5.conf:ro
+      - worker_keytab_data:/etc/security/keytabs:ro
+    depends_on:
+      kerberos:
+        condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
+      elasticsearch-gateway:
+        condition: service_healthy
+      worker-keytab-init:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8001}
+    container_name: enade-frontend
+    ports:
+      - "${FRONTEND_PORT:-5174}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - wget -q -O /dev/null http://localhost/ || exit 1
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  kerberos_data:
+  kerberos_keytabs:
+  kafka_keytab_data:
+  kafka_init_keytab_data:
+  backend_keytab_data:
+  worker_keytab_data:
+  gateway_keytab_data:
+  kafka_data:
+  elastic_data:
+  redis_data:
+  ldap_data:
+  ldap_config:
+
+
+===== resultados_desempenho.csv =====
+"Requisicao","Latencia_ms"
+"1","7,025"
+"2","4,883"
+"3","5,711"
+"4","4,848"
+"5","6,356"
+"6","5,153"
+"7","4,087"
+"8","4,003"
+"9","4,863"
+"10","4,593"
+"11","3,939"
+"12","3,546"
+"13","4,079"
+"14","3,796"
+"15","3,304"
+"16","3,143"
+"17","3,383"
+"18","3,622"
+"19","11,767"
+"20","3,974"
+"21","3,633"
+"22","3,623"
+"23","3,807"
+"24","3,121"
+"25","3,432"
+"26","3,986"
+"27","3,331"
+"28","3,356"
+"29","3,222"
+"30","4,213"
+"31","3,487"
+"32","3,594"
+"33","3,069"
+"34","2,989"
+"35","3,215"
+"36","2,953"
+"37","3,654"
+"38","4,647"
+"39","4,859"
+"40","5,287"
+"41","4,051"
+"42","5,67"
+"43","5,389"
+"44","4,654"
+"45","4,805"
+"46","3,987"
+"47","4,164"
+"48","4,036"
+"49","4,534"
+"50","4,142"
+"51","4,349"
+"52","19,564"
+"53","4,561"
+"54","4,19"
+"55","4,1"
+"56","4,293"
+"57","3,927"
+"58","3,984"
+"59","3,998"
+"60","4,107"
+"61","3,957"
+"62","3,956"
+"63","4,62"
+"64","4,57"
+"65","4,219"
+"66","4,006"
+"67","3,858"
+"68","3,958"
+"69","3,972"
+"70","4,337"
+"71","4,026"
+"72","4,01"
+"73","3,767"
+"74","3,848"
+"75","3,806"
+"76","4,086"
+"77","4,592"
+"78","3,825"
+"79","4,219"
+"80","3,91"
+"81","3,953"
+"82","3,859"
+"83","3,784"
+"84","3,833"
+"85","4,007"
+"86","3,937"
+"87","4,344"
+"88","5,318"
+"89","4,533"
+"90","4,198"
+"91","4,005"
+"92","3,872"
+"93","4,022"
+"94","3,964"
+"95","4,041"
+"96","4,118"
+"97","3,971"
+"98","4,161"
+"99","4,23"
+"100","4,109"
+
+
+
+===== resultados_desempenho_90_questoes.csv =====
+"Base_documentos","Requisicoes","Sucessos","Erros","Throughput_req_s","Media_ms","Minimo_ms","Maximo_ms","P50_ms","P95_ms","P99_ms","Tempo_total_s"
+"90","100","100","0","190,04","4,38","3,53","17,29","4,15","5,12","6,56","0,526"
+
+
+
+===== evidencias/distribuicao_questoes.json =====
+{
+  "took" : 48,
+  "timed_out" : false,
+  "_shards" : {
+    "total" : 1,
+    "successful" : 1,
+    "skipped" : 0,
+    "failed" : 0
+  },
+  "hits" : {
+    "total" : {
+      "value" : 90,
+      "relation" : "eq"
+    },
+    "max_score" : null,
+    "hits" : [ ]
+  },
+  "aggregations" : {
+    "por_curso" : {
+      "doc_count_error_upper_bound" : 0,
+      "sum_other_doc_count" : 0,
+      "buckets" : [
+        {
+          "key" : "administração",
+          "doc_count" : 45
+        },
+        {
+          "key" : "economia",
+          "doc_count" : 45
+        }
+      ]
+    },
+    "por_area" : {
+      "doc_count_error_upper_bound" : 0,
+      "sum_other_doc_count" : 0,
+      "buckets" : [
+        {
+          "key" : "geral",
+          "doc_count" : 90
+        }
+      ]
+    },
+    "por_tipo" : {
+      "doc_count_error_upper_bound" : 0,
+      "sum_other_doc_count" : 0,
+      "buckets" : [
+        {
+          "key" : "objetiva",
+          "doc_count" : 90
+        }
+      ]
+    }
+  }
+}
+
+
+
+===== evidencias/contagem_questoes.json =====
+{
+  "count" : 90,
+  "_shards" : {
+    "total" : 1,
+    "successful" : 1,
+    "skipped" : 0,
+    "failed" : 0
+  }
+}
+
+
+
+===== evidencias/validacao_total_questoes.json =====
+{
+  "took" : 2,
+  "timed_out" : false,
+  "terminated_early" : false,
+  "_shards" : {
+    "total" : 1,
+    "successful" : 1,
+    "skipped" : 0,
+    "failed" : 0
+  },
+  "hits" : {
+    "total" : {
+      "value" : 90,
+      "relation" : "eq"
+    },
+    "max_score" : null,
+    "hits" : [ ]
+  }
+}
+
+
+
+===== evidencias/desempenho_rnf01.txt =====
+AVALIACAO DE DESEMPENHO - RNF01
+
+Data: 29/11/2026
+
+CENARIO 1 - SEM CACHE (ELASTICSEARCH)
+Requisicoes validas: 100
+Falhas: 0
+Media: 55,15 ms
+P50: 52,11 ms
+P95: 69,73 ms
+P99: 82,28 ms
+
+CENARIO 2 - COM CACHE (REDIS)
+Requisicoes validas: 100
+Falhas: 0
+Origem das consultas: redis (100)
+Media: 3,04 ms
+P50: 2,37 ms
+P95: 5,24 ms
+P99: 7,82 ms
+
+VERIFICACAO
+Limite P95 sem cache: 500 ms
+Resultado: ATENDIDO
+
+Limite P95 com cache: 50 ms
+Resultado: ATENDIDO
+
+Reducao aproximada da latencia P95: 92,5%
+
+CONCLUSAO
+O RNF01 foi atendido nos dois cenarios avaliados.
+
+
+
+===== evidencias/metricas_api.txt =====
+# HELP python_gc_objects_collected_total Objects collected during gc
+# TYPE python_gc_objects_collected_total counter
+python_gc_objects_collected_total{generation="0"} 4645.0
+python_gc_objects_collected_total{generation="1"} 10619.0
+python_gc_objects_collected_total{generation="2"} 28428.0
+# HELP python_gc_objects_uncollectable_total Uncollectable objects found during GC
+# TYPE python_gc_objects_uncollectable_total counter
+python_gc_objects_uncollectable_total{generation="0"} 0.0
+python_gc_objects_uncollectable_total{generation="1"} 0.0
+python_gc_objects_uncollectable_total{generation="2"} 0.0
+# HELP python_gc_collections_total Number of times this generation was collected
+# TYPE python_gc_collections_total counter
+python_gc_collections_total{generation="0"} 398.0
+python_gc_collections_total{generation="1"} 36.0
+python_gc_collections_total{generation="2"} 3.0
+# HELP python_info Python platform information
+# TYPE python_info gauge
+python_info{implementation="CPython",major="3",minor="11",patchlevel="18",version="3.11.18"} 1.0
+# HELP process_virtual_memory_bytes Virtual memory size in bytes.
+# TYPE process_virtual_memory_bytes gauge
+process_virtual_memory_bytes 6.0248064e+08
+# HELP process_resident_memory_bytes Resident memory size in bytes.
+# TYPE process_resident_memory_bytes gauge
+process_resident_memory_bytes 1.42901248e+08
+# HELP process_start_time_seconds Start time of the process since unix epoch in seconds.
+# TYPE process_start_time_seconds gauge
+process_start_time_seconds 1.79597558637e+09
+# HELP process_cpu_seconds_total Total user and system CPU time spent in seconds.
+# TYPE process_cpu_seconds_total counter
+process_cpu_seconds_total 7.2
+# HELP process_open_fds Number of open file descriptors.
+# TYPE process_open_fds gauge
+process_open_fds 22.0
+# HELP process_max_fds Maximum number of open file descriptors.
+# TYPE process_max_fds gauge
+process_max_fds 1.048576e+06
+# HELP enade_cache_hits_total Consultas atendidas pelo Redis
+# TYPE enade_cache_hits_total counter
+enade_cache_hits_total 209.0
+# HELP enade_cache_hits_created Consultas atendidas pelo Redis
+# TYPE enade_cache_hits_created gauge
+enade_cache_hits_created 1.7959755882632344e+09
+# HELP enade_cache_misses_total Consultas que precisaram do Elasticsearch
+# TYPE enade_cache_misses_total counter
+enade_cache_misses_total 4.0
+# HELP enade_cache_misses_created Consultas que precisaram do Elasticsearch
+# TYPE enade_cache_misses_created gauge
+enade_cache_misses_created 1.795975588263263e+09
+# HELP enade_search_latency_seconds Tempo de execução das pesquisas
+# TYPE enade_search_latency_seconds histogram
+enade_search_latency_seconds_bucket{le="0.005"} 209.0
+enade_search_latency_seconds_bucket{le="0.01"} 209.0
+enade_search_latency_seconds_bucket{le="0.025"} 211.0
+enade_search_latency_seconds_bucket{le="0.05"} 212.0
+enade_search_latency_seconds_bucket{le="0.075"} 212.0
+enade_search_latency_seconds_bucket{le="0.1"} 213.0
+enade_search_latency_seconds_bucket{le="0.25"} 213.0
+enade_search_latency_seconds_bucket{le="0.5"} 213.0
+enade_search_latency_seconds_bucket{le="0.75"} 213.0
+enade_search_latency_seconds_bucket{le="1.0"} 213.0
+enade_search_latency_seconds_bucket{le="2.5"} 213.0
+enade_search_latency_seconds_bucket{le="5.0"} 213.0
+enade_search_latency_seconds_bucket{le="7.5"} 213.0
+enade_search_latency_seconds_bucket{le="10.0"} 213.0
+enade_search_latency_seconds_bucket{le="+Inf"} 213.0
+enade_search_latency_seconds_count 213.0
+enade_search_latency_seconds_sum 0.22733283602065057
+# HELP enade_search_latency_seconds_created Tempo de execução das pesquisas
+# TYPE enade_search_latency_seconds_created gauge
+enade_search_latency_seconds_created 1.7959755882632859e+09
+
+
+
+
+===== evidencias/kafka_consumer_group.txt =====
+
+GROUP                 TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                  HOST            CLIENT-ID
+elasticsearch-indexer questoes-enade  0          86              86              0               rdkafka-678f7f69-1126-4374-b968-7b970675e4c7 /172.22.0.3     rdkafka
+elasticsearch-indexer questoes-enade  2          91              91              0               rdkafka-678f7f69-1126-4374-b968-7b970675e4c7 /172.22.0.3     rdkafka
+elasticsearch-indexer questoes-enade  1          177             177             0               rdkafka-678f7f69-1126-4374-b968-7b970675e4c7 /172.22.0.3     rdkafka
+
+
+
+===== evidencias/kafka_dlq.txt =====
+{"mensagem_original": "﻿{json-invalido-teste-tp2", "topico_origem": "questoes-enade", "particao_origem": 2, "offset_origem": 79, "erro": "Mensagem não contém JSON válido: Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)", "timestamp": 1795976762.989961}
+{"mensagem_original": "﻿{\"id\":\"teste-falha-indexacao-tp2-2026\",\"ano\":\"valor-invalido-tp2\"}", "topico_origem": "questoes-enade", "particao_origem": 2, "offset_origem": 80, "erro": "Mensagem não contém JSON válido: Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)", "timestamp": 1795976895.1377559}
+{"mensagem_original": "﻿{\"id\":\"teste-falha-indexacao-tp2-2026\",\"ano\":\"valor-invalido-tp2\"}", "topico_origem": "questoes-enade", "particao_origem": 2, "offset_origem": 81, "erro": "BadRequestError(400, 'document_parsing_exception', \"[1:46] failed to parse field [ano] of type [integer] in document with id 'teste-falha-indexacao-tp2-2026'. Preview of field's value: 'valor-invalido-tp2'\")", "timestamp": 1795977204.9299998}
+
+
+
+===== evidencias/auditoria_autenticacao.txt =====
+AUDITORIA DE AUTENTICACAO E AUTORIZACAO - TP2 ENADE
+
+RF23 - LDAP
+- Autenticacao do estudante: aprovada.
+- Autenticacao do professor: aprovada.
+- Senha incorreta: rejeitada.
+
+RF24 - Perfis
+- Usuario estudante identificado como estudante.
+- Usuario professor identificado como professor.
+
+RF25 - Controle de acesso
+- Estudante acessando POST /exportacao: HTTP 403.
+- Resposta: Acesso permitido somente a professores.
+- Professor acessando POST /exportacao: HTTP 400.
+- Resposta: Selecione ao menos uma questao.
+- HTTP 400 confirma que o professor passou pela autorizacao e chegou a validacao dos dados.
+
+JWT E REDIS
+- Geracao do token: aprovada.
+- Validacao do token: aprovada.
+- Consulta da sessao Redis: aprovada.
+
+CONCLUSAO
+Os testes de autenticacao LDAP, identificacao de perfis e controle de acesso foram aprovados.
+
+
+
+===== evidencias/testes_seguranca_estudante.json =====
+[
+    {
+        "Teste":  "Estudante consultar gabarito",
+        "Resultado":  403
+    },
+    {
+        "Teste":  "Estudante exportar questões",
+        "Resultado":  403
+    }
+]
+
+
+
+===== evidencias/investigacao_encoding.txt =====
+INVESTIGACAO DE CODIFICACAO - TP2 ENADE
+
+Resultado:
+A codificacao dos dados no Elasticsearch esta correta.
+
+A API retorna os caracteres acentuados corretamente quando consultada pelo curl.exe.
+
+O problema observado anteriormente ocorreu na interpretacao da resposta HTTP pelo PowerShell.
+
+Validacoes:
+- Elasticsearch: acentuacao correta.
+- API HTTP: acentuacao correta.
+- Autenticacao JWT: funcionando.
+- Filtro por curso: funcionando.
+- Total de questoes de Administracao: 45.
+- Cache Redis: funcionando.
+- Origem da consulta confirmada: Redis.
+
+Conclusao:
+Nao foi necessaria nenhuma alteracao no codigo nem nova ingestao dos PDFs.
+
+
+
+===== evidencias/analytics_competencias.json =====
+{
+    "value":  [
+                  {
+                      "key":  2025,
+                      "doc_count":  90,
+                      "competencias":  {
+                                           "doc_count_error_upper_bound":  0,
+                                           "sum_other_doc_count":  0,
+                                           "buckets":  [
+
+                                                       ]
+                                       }
+                  }
+              ],
+    "Count":  1
+}
+
+
+
+===== evidencias/analytics_cursos.json =====
+{
+    "value":  [
+                  {
+                      "key":  "administraÃ§Ã£o",
+                      "doc_count":  45
+                  },
+                  {
+                      "key":  "economia",
+                      "doc_count":  45
+                  }
+              ],
+    "Count":  2
+}
+
+
+
+===== evidencias/health_api.json =====
+{
+    "status":  "online",
+    "service":  "enade-api"
+}
+
+
+
+===== infrastructure/kafka/init-topics.py =====
+import os
+import sys
+import time
+
+from confluent_kafka import KafkaException
+from confluent_kafka.admin import AdminClient, NewTopic
+
+
+BOOTSTRAP_SERVERS = os.getenv(
+    "KAFKA_BOOTSTRAP_SERVERS",
+    "kafka:9092"
+)
+
+KERBEROS_PRINCIPAL = os.getenv(
+    "KERBEROS_KAFKA_INIT_PRINCIPAL",
+    "kafka-init/kafka-init@ENADE.LOCAL"
+)
+
+KAFKA_CONFIG = {
+    "bootstrap.servers": BOOTSTRAP_SERVERS,
+    "security.protocol": "SASL_PLAINTEXT",
+    "sasl.mechanism": "GSSAPI",
+    "sasl.kerberos.service.name": "kafka",
+    "sasl.kerberos.principal": KERBEROS_PRINCIPAL,
+    "sasl.kerberos.keytab": "/etc/security/keytabs/kafka-init.keytab"
+}
+
+TOPICS = [
+    NewTopic(
+        "questoes-enade",
+        num_partitions=3,
+        replication_factor=1
+    ),
+    NewTopic(
+        "questoes-enade-dlq",
+        num_partitions=1,
+        replication_factor=1
+    )
+]
+
+
+def criar_topicos():
+    admin = AdminClient(KAFKA_CONFIG)
+
+    for tentativa in range(30):
+        try:
+            existentes = set(
+                admin.list_topics(timeout=10).topics.keys()
+            )
+            break
+        except KafkaException as erro:
+            print(
+                f"Kafka ainda indisponível ({tentativa + 1}/30): {erro}"
+            )
+            time.sleep(5)
+    else:
+        raise RuntimeError(
+            "Não foi possível conectar ao Kafka."
+        )
+
+    novos = [
+        topico
+        for topico in TOPICS
+        if topico.topic not in existentes
+    ]
+
+    if not novos:
+        print("Todos os tópicos já existem.")
+        return
+
+    resultados = admin.create_topics(
+        novos,
+        request_timeout=30
+    )
+
+    falhas = []
+
+    for nome, futuro in resultados.items():
+        try:
+            futuro.result()
+            print(f"Tópico criado: {nome}")
+        except Exception as erro:
+            if "Topic already exists" in str(erro):
+                print(f"Tópico já existente: {nome}")
+            else:
+                falhas.append(f"{nome}: {erro}")
+
+    if falhas:
+        raise RuntimeError(
+            "Falha ao criar tópicos: " + "; ".join(falhas)
+        )
+
+
+if __name__ == "__main__":
+    try:
+        criar_topicos()
+    except Exception as erro:
+        print(f"Erro na inicialização dos tópicos: {erro}")
+        sys.exit(1)
+
+
+===== infrastructure/kafka/client.properties =====
+security.protocol=SASL_PLAINTEXT
+sasl.mechanism=GSSAPI
+sasl.kerberos.service.name=kafka
+sasl.jaas.config=com.sun.security.auth.module.Krb5LoginModule required useKeyTab=true storeKey=true doNotPrompt=true keyTab="/etc/security/keytabs/kafka-init.keytab" principal="kafka-init/kafka-init@ENADE.LOCAL";
+
+
+
+===== infrastructure/elasticsearch/init-index.py =====
+import os
+import sys
+import time
+
+from elasticsearch import Elasticsearch
+
+
+ES_URL = os.getenv(
+    "ELASTICSEARCH_URL",
+    "http://elasticsearch:9200"
+)
+
+
+def verificar_elasticsearch():
+    elastic = Elasticsearch(
+        ES_URL,
+        request_timeout=10
+    )
+
+    for tentativa in range(30):
+        try:
+            if elastic.ping():
+                print("Elasticsearch está disponível.")
+                elastic.close()
+                return
+        except Exception as erro:
+            print(
+                f"Elasticsearch indisponível ({tentativa + 1}/30): {erro}"
+            )
+
+        time.sleep(5)
+
+    elastic.close()
+
+    raise RuntimeError(
+        "Não foi possível conectar ao Elasticsearch."
+    )
+
+
+if __name__ == "__main__":
+    try:
+        verificar_elasticsearch()
+    except Exception as erro:
+        print(f"Erro: {erro}")
+        sys.exit(1)
+
+
+===== infrastructure/kerberos/entrypoint.sh =====
+#!/bin/bash
+set -euo pipefail
+
+REALM="${KERBEROS_REALM:-ENADE.LOCAL}"
+MASTER_PASSWORD="${KRB5_MASTER_PASSWORD:?Defina KRB5_MASTER_PASSWORD}"
+ADMIN_PASSWORD="${KRB5_ADMIN_PASSWORD:?Defina KRB5_ADMIN_PASSWORD}"
+
+umask 077
+
+mkdir -p /var/lib/krb5kdc
+mkdir -p /etc/krb5kdc
+mkdir -p /shared/keytabs
+
+if [ ! -f /var/lib/krb5kdc/principal ]; then
+    printf '%s\n%s\n' "$MASTER_PASSWORD" "$MASTER_PASSWORD" |
+        kdb5_util create -s -r "$REALM"
+fi
+
+principal_exists() {
+    kadmin.local -r "$REALM" -q "getprinc $1" 2>&1 |
+        grep -q "^Principal:"
+}
+
+if ! principal_exists "kadmin/admin@$REALM"; then
+    kadmin.local -r "$REALM" -q \
+        "addprinc -pw $ADMIN_PASSWORD kadmin/admin@$REALM"
+fi
+
+if ! principal_exists "kadmin/changepw@$REALM"; then
+    kadmin.local -r "$REALM" -q \
+        "addprinc -pw $ADMIN_PASSWORD kadmin/changepw@$REALM"
+fi
+
+if [ ! -f /etc/krb5kdc/kadm5.keytab ]; then
+    temporary_admin_keytab="/etc/krb5kdc/kadm5.keytab.tmp"
+
+    kadmin.local -r "$REALM" -q \
+        "ktadd -norandkey -k $temporary_admin_keytab kadmin/admin@$REALM"
+
+    mv "$temporary_admin_keytab" /etc/krb5kdc/kadm5.keytab
+    chmod 600 /etc/krb5kdc/kadm5.keytab
+fi
+
+create_principal() {
+    local principal="$1"
+    local keytab="$2"
+    local temporary_keytab="${keytab}.tmp"
+
+    if ! principal_exists "$principal"; then
+        kadmin.local -r "$REALM" -q \
+            "addprinc -randkey $principal"
+    fi
+
+    rm -f "$temporary_keytab"
+
+    kadmin.local -r "$REALM" -q \
+        "ktadd -norandkey -k $temporary_keytab $principal"
+
+    mv "$temporary_keytab" "$keytab"
+    chmod 640 "$keytab"
+}
+
+create_principal \
+    "kafka/kafka@$REALM" \
+    "/shared/keytabs/kafka.keytab"
+
+create_principal \
+    "backend/backend@$REALM" \
+    "/shared/keytabs/backend.keytab"
+
+create_principal \
+    "worker/worker@$REALM" \
+    "/shared/keytabs/worker.keytab"
+
+create_principal \
+    "kafka-init/kafka-init@$REALM" \
+    "/shared/keytabs/kafka-init.keytab"
+
+create_principal \
+    "HTTP/elasticsearch-gateway@$REALM" \
+    "/shared/keytabs/elasticsearch-gateway.keytab"
+
+echo "Principals Kerberos preparados para $REALM."
+
+krb5kdc -n &
+KDC_PID=$!
+
+kadmind -nofork &
+ADMIN_PID=$!
+
+trap 'kill "$KDC_PID" "$ADMIN_PID" 2>/dev/null || true' EXIT
+
+wait -n "$KDC_PID" "$ADMIN_PID"
+
+
+===== infrastructure/kerberos/config/krb5.conf =====
+[libdefaults]
+    default_realm = ENADE.LOCAL
+    dns_lookup_realm = false
+    dns_lookup_kdc = false
+    rdns = false
+    ticket_lifetime = 24h
+    renew_lifetime = 7d
+    forwardable = true
+    udp_preference_limit = 1
+
+[realms]
+    ENADE.LOCAL = {
+        kdc = kerberos:88
+        admin_server = kerberos:749
+    }
+
+[domain_realm]
+    .enade.local = ENADE.LOCAL
+    enade.local = ENADE.LOCAL
+
+
+===== infrastructure/kerberos/kafka_server_jaas.conf =====
+KafkaServer {
+    com.sun.security.auth.module.Krb5LoginModule required
+    useKeyTab=true
+    storeKey=true
+    doNotPrompt=true
+    keyTab="/etc/security/keytabs/kafka.keytab"
+    principal="kafka/kafka@ENADE.LOCAL"
+    serviceName="kafka";
+};
+
+
+===== infrastructure/ldap/users.ldif =====
+dn: ou=users,dc=enade,dc=local
+objectClass: organizationalUnit
+ou: users
+
+dn: ou=groups,dc=enade,dc=local
+objectClass: organizationalUnit
+ou: groups
+
+dn: uid=estudante,ou=users,dc=enade,dc=local
+objectClass: inetOrgPerson
+cn: Estudante ENADE
+sn: Estudante
+uid: estudante
+
+dn: uid=professor,ou=users,dc=enade,dc=local
+objectClass: inetOrgPerson
+cn: Professor ENADE
+sn: Professor
+uid: professor
+
+dn: cn=estudantes,ou=groups,dc=enade,dc=local
+objectClass: groupOfNames
+cn: estudantes
+member: uid=estudante,ou=users,dc=enade,dc=local
+
+dn: cn=professores,ou=groups,dc=enade,dc=local
+objectClass: groupOfNames
+cn: professores
+member: uid=professor,ou=users,dc=enade,dc=local
+
+
+===== infrastructure/ldap/seed.sh =====
+#!/bin/sh
+set -eu
+
+: "${LDAP_SERVER:?LDAP_SERVER não definido}"
+: "${LDAP_ADMIN_DN:?LDAP_ADMIN_DN não definido}"
+: "${LDAP_ADMIN_PASSWORD:?LDAP_ADMIN_PASSWORD não definido}"
+: "${LDAP_STUDENT_PASSWORD:?LDAP_STUDENT_PASSWORD não definido}"
+: "${LDAP_TEACHER_PASSWORD:?LDAP_TEACHER_PASSWORD não definido}"
+
+LDIF_FILE="/scripts/users.ldif"
+TEMP_DIR="$(mktemp -d)"
+
+cleanup() {
+    rm -rf "$TEMP_DIR"
+}
+
+trap cleanup EXIT
+
+until ldapwhoami -x \
+    -H "$LDAP_SERVER" \
+    -D "$LDAP_ADMIN_DN" \
+    -w "$LDAP_ADMIN_PASSWORD" >/dev/null 2>&1
+do
+    sleep 3
+done
+
+awk -v dir="$TEMP_DIR" '
+    BEGIN {
+        RS = ""
+        ORS = ""
+    }
+    {
+        print > (dir "/entry-" NR ".ldif")
+    }
+' "$LDIF_FILE"
+
+for ENTRY in "$TEMP_DIR"/entry-*.ldif
+do
+    [ -f "$ENTRY" ] || continue
+
+    DN="$(sed -n 's/^dn: //p' "$ENTRY" | head -n 1)"
+
+    if [ -z "$DN" ]; then
+        continue
+    fi
+
+    if ! ldapsearch -LLL -x \
+        -H "$LDAP_SERVER" \
+        -D "$LDAP_ADMIN_DN" \
+        -w "$LDAP_ADMIN_PASSWORD" \
+        -b "$DN" \
+        -s base dn 2>/dev/null |
+        grep -q '^dn:'
+    then
+        ldapadd -x \
+            -H "$LDAP_SERVER" \
+            -D "$LDAP_ADMIN_DN" \
+            -w "$LDAP_ADMIN_PASSWORD" \
+            -f "$ENTRY"
+    fi
+done
+
+STUDENT_PASSWORD_ENCODED="$(
+    printf '%s' "$LDAP_STUDENT_PASSWORD" |
+    base64 |
+    tr -d '\n'
+)"
+
+TEACHER_PASSWORD_ENCODED="$(
+    printf '%s' "$LDAP_TEACHER_PASSWORD" |
+    base64 |
+    tr -d '\n'
+)"
+
+ldapmodify -x \
+    -H "$LDAP_SERVER" \
+    -D "$LDAP_ADMIN_DN" \
+    -w "$LDAP_ADMIN_PASSWORD" <<EOF
+dn: uid=estudante,ou=users,dc=enade,dc=local
+changetype: modify
+replace: userPassword
+userPassword:: $STUDENT_PASSWORD_ENCODED
+
+dn: uid=professor,ou=users,dc=enade,dc=local
+changetype: modify
+replace: userPassword
+userPassword:: $TEACHER_PASSWORD_ENCODED
+EOF
+
+echo "Seed LDAP concluído."
+
+
+===== worker/consumer.py =====
+import json
+import logging
+import os
+import time
+
+import redis
+from confluent_kafka import Consumer, Producer, KafkaError
+from elastic_auth import criar_cliente_elasticsearch
+
+
+logging.basicConfig(
+    level=os.getenv("LOG_LEVEL", "INFO"),
+    format="%(asctime)s %(levelname)s %(message)s"
+)
+
+logger = logging.getLogger(__name__)
+
+KAFKA_SERVERS = os.getenv(
+    "KAFKA_BOOTSTRAP_SERVERS",
+    "kafka:9092"
+)
+
+TOPIC = os.getenv(
+    "KAFKA_QUESTION_TOPIC",
+    "questoes-enade"
+)
+
+DLQ = os.getenv(
+    "KAFKA_DLQ_TOPIC",
+    "questoes-enade-dlq"
+)
+
+INDEX = os.getenv(
+    "ELASTICSEARCH_INDEX",
+    "questoes-enade"
+)
+
+ES_URL = os.getenv(
+    "ELASTICSEARCH_URL",
+    "http://elasticsearch-gateway:8080"
+)
+
+REDIS_URL = os.getenv(
+    "REDIS_URL",
+    "redis://redis:6379/0"
+)
+
+KERBEROS_PRINCIPAL = os.getenv(
+    "KERBEROS_WORKER_PRINCIPAL",
+    "worker/worker@ENADE.LOCAL"
+)
+
+KAFKA_SECURITY_CONFIG = {
+    "security.protocol": "SASL_PLAINTEXT",
+    "sasl.mechanism": "GSSAPI",
+    "sasl.kerberos.service.name": "kafka",
+    "sasl.kerberos.principal": KERBEROS_PRINCIPAL,
+    "sasl.kerberos.keytab": "/etc/security/keytabs/worker.keytab"
+}
+
+MAX_TENTATIVAS = 5
+INTERVALO_INICIAL = 2
+INTERVALO_MAXIMO = 60
+
+consumer = Consumer({
+    "bootstrap.servers": KAFKA_SERVERS,
+    **KAFKA_SECURITY_CONFIG,
+    "group.id": os.getenv(
+        "KAFKA_GROUP_ID",
+        "elasticsearch-indexer"
+    ),
+    "auto.offset.reset": "earliest",
+    "enable.auto.commit": False,
+    "enable.auto.offset.store": False,
+    "max.poll.interval.ms": 3600000
+})
+
+producer = Producer({
+    "bootstrap.servers": KAFKA_SERVERS,
+    **KAFKA_SECURITY_CONFIG,
+    "enable.idempotence": True,
+    "acks": "all",
+    "retries": 10
+})
+
+elastic = criar_cliente_elasticsearch(
+    ES_URL,
+    request_timeout=30,
+    max_retries=3,
+    retry_on_timeout=True
+)
+
+redis_client = redis.Redis.from_url(
+    REDIS_URL,
+    decode_responses=True,
+    socket_connect_timeout=5,
+    socket_timeout=5
+)
+
+
+def invalidar_cache():
+    try:
+        chaves = list(
+            redis_client.scan_iter(
+                match="busca:*",
+                count=100
+            )
+        )
+
+        if chaves:
+            redis_client.delete(*chaves)
+
+            logger.info(
+                "Cache invalidado: %s chave(s) removida(s).",
+                len(chaves)
+            )
+
+    except redis.RedisError as erro:
+        logger.exception(
+            "Não foi possível invalidar o cache: %s",
+            erro
+        )
+
+
+def enviar_dlq(mensagem, erro):
+    registro = {
+        "mensagem_original": mensagem.value().decode(
+            "utf-8",
+            errors="replace"
+        ),
+        "topico_origem": mensagem.topic(),
+        "particao_origem": mensagem.partition(),
+        "offset_origem": mensagem.offset(),
+        "erro": str(erro),
+        "timestamp": time.time()
+    }
+
+    entregue = []
+
+    def confirmar(err, msg):
+        entregue.append(
+            str(err) if err is not None else None
+        )
+
+    chave = (
+        f"{mensagem.topic()}-"
+        f"{mensagem.partition()}-"
+        f"{mensagem.offset()}"
+    )
+
+    producer.produce(
+        topic=DLQ,
+        key=chave.encode("utf-8"),
+        value=json.dumps(
+            registro,
+            ensure_ascii=False
+        ).encode("utf-8"),
+        callback=confirmar
+    )
+
+    restante = producer.flush(30)
+
+    if restante > 0:
+        raise RuntimeError(
+            "Tempo esgotado ao publicar mensagem na DLQ."
+        )
+
+    if not entregue or entregue[0] is not None:
+        detalhe = (
+            entregue[0]
+            if entregue
+            else "Sem confirmação de entrega."
+        )
+
+        raise RuntimeError(
+            f"Falha ao publicar mensagem na DLQ: {detalhe}"
+        )
+
+    logger.info(
+        "Mensagem publicada na DLQ. Tópico: %s, partição: %s, offset: %s.",
+        mensagem.topic(),
+        mensagem.partition(),
+        mensagem.offset()
+    )
+
+
+def validar_mensagem(mensagem):
+    try:
+        dados = json.loads(
+            mensagem.value().decode("utf-8-sig")
+        )
+
+    except (UnicodeDecodeError, json.JSONDecodeError) as erro:
+        raise ValueError(
+            f"Mensagem não contém JSON válido: {erro}"
+        ) from erro
+
+    if not isinstance(dados, dict):
+        raise ValueError(
+            "O documento precisa ser um objeto JSON."
+        )
+
+    if not dados.get("id"):
+        raise ValueError(
+            "Documento sem identificador."
+        )
+
+    return dados
+
+
+def processar_documento(dados):
+    identificador = str(dados["id"])
+
+    elastic.index(
+        index=INDEX,
+        id=identificador,
+        document=dados
+    )
+
+    invalidar_cache()
+
+    return identificador
+
+
+def confirmar_offset(mensagem):
+    resultado = consumer.commit(
+        message=mensagem,
+        asynchronous=False
+    )
+
+    if resultado is None:
+        raise RuntimeError(
+            "Kafka não retornou confirmação do commit."
+        )
+
+    for particao in resultado:
+        if particao.error is not None:
+            raise RuntimeError(
+                f"Falha ao confirmar offset: {particao.error}"
+            )
+
+
+def aguardar_elasticsearch():
+    while True:
+        try:
+            if elastic.ping():
+                logger.info(
+                    "Conexão com Elasticsearch estabelecida."
+                )
+                return
+
+        except Exception as erro:
+            logger.warning(
+                "Elasticsearch indisponível: %s",
+                erro
+            )
+
+        time.sleep(5)
+
+
+def aguardar_redis():
+    while True:
+        try:
+            redis_client.ping()
+
+            logger.info(
+                "Conexão com Redis estabelecida."
+            )
+
+            return
+
+        except redis.RedisError as erro:
+            logger.warning(
+                "Redis indisponível: %s",
+                erro
+            )
+
+            time.sleep(5)
+
+
+def processar_mensagem_invalida(mensagem, erro):
+    enviar_dlq(mensagem, erro)
+    confirmar_offset(mensagem)
+
+    logger.warning(
+        "Mensagem inválida encaminhada à DLQ e offset confirmado."
+    )
+
+
+def processar_com_retentativas(mensagem, dados):
+    identificador = str(dados["id"])
+    intervalo = INTERVALO_INICIAL
+    ultimo_erro = None
+    processado = False
+
+    for tentativa in range(1, MAX_TENTATIVAS + 1):
+        try:
+            processar_documento(dados)
+
+            processado = True
+
+            break
+
+        except Exception as erro:
+            ultimo_erro = erro
+
+            logger.exception(
+                "Falha na tentativa %s/%s ao indexar documento %s: %s",
+                tentativa,
+                MAX_TENTATIVAS,
+                identificador,
+                erro
+            )
+
+            if tentativa < MAX_TENTATIVAS:
+                consumer.poll(0)
+                time.sleep(intervalo)
+
+                intervalo = min(
+                    intervalo * 2,
+                    INTERVALO_MAXIMO
+                )
+
+    if processado:
+        confirmar_offset(mensagem)
+
+        logger.info(
+            "Documento %s indexado e confirmado.",
+            identificador
+        )
+
+        return
+
+    logger.error(
+        "Limite de tentativas atingido para o documento %s.",
+        identificador
+    )
+
+    enviar_dlq(mensagem, ultimo_erro)
+    confirmar_offset(mensagem)
+
+    logger.warning(
+        "Documento %s encaminhado à DLQ e offset confirmado.",
+        identificador
+    )
+
+
+def iniciar():
+    aguardar_elasticsearch()
+    aguardar_redis()
+
+    consumer.subscribe([TOPIC])
+
+    logger.info(
+        "Consumidor iniciado. Tópico: %s. DLQ: %s.",
+        TOPIC,
+        DLQ
+    )
+
+    try:
+        while True:
+            mensagem = consumer.poll(1.0)
+
+            if mensagem is None:
+                continue
+
+            if mensagem.error():
+                if mensagem.error().code() == KafkaError._PARTITION_EOF:
+                    continue
+
+                logger.error(
+                    "Erro recebido do Kafka: %s",
+                    mensagem.error()
+                )
+
+                continue
+
+            try:
+                dados = validar_mensagem(mensagem)
+
+            except ValueError as erro:
+                logger.error(
+                    "Mensagem inválida recebida: %s",
+                    erro
+                )
+
+                try:
+                    processar_mensagem_invalida(
+                        mensagem,
+                        erro
+                    )
+
+                except Exception:
+                    logger.exception(
+                        "Falha ao encaminhar mensagem inválida à DLQ. "
+                        "O worker será encerrado para evitar perda da mensagem."
+                    )
+
+                    raise
+
+                continue
+
+            particoes_pausadas = consumer.assignment()
+
+            if particoes_pausadas:
+                consumer.pause(particoes_pausadas)
+
+            try:
+                processar_com_retentativas(
+                    mensagem,
+                    dados
+                )
+
+            except Exception:
+                logger.exception(
+                    "Falha definitiva no processamento. "
+                    "O offset não será confirmado e o worker será reiniciado."
+                )
+
+                raise
+
+            finally:
+                if particoes_pausadas:
+                    consumer.resume(particoes_pausadas)
+
+    except KeyboardInterrupt:
+        logger.info(
+            "Encerramento solicitado."
+        )
+
+    finally:
+        consumer.close()
+        elastic.close()
+        redis_client.close()
+
+
+if __name__ == "__main__":
+    iniciar()
+
+
+
+===== backend/app/redis_client.py =====
+import json
+
+import redis
+
+from app.config import REDIS_URL, CACHE_TTL
+
+
+redis_client = redis.Redis.from_url(
+    REDIS_URL,
+    decode_responses=True
+)
+
+
+def obter_cache(chave):
+    valor = redis_client.get(chave)
+
+    if valor is None:
+        return None
+
+    return json.loads(valor)
+
+
+def salvar_cache(chave, dados):
+    redis_client.setex(
+        chave,
+        CACHE_TTL,
+        json.dumps(
+            dados,
+            ensure_ascii=False,
+            default=str
+        )
+    )
+
+
+def invalidar_cache():
+    for chave in redis_client.scan_iter("busca:*"):
+        redis_client.delete(chave)
+
+
+def adicionar_ao_carrinho(usuario, questao_id):
+    chave = f"carrinho:{usuario}"
+
+    redis_client.sadd(chave, questao_id)
+    redis_client.expire(chave, 3600)
+
+    return listar_carrinho(usuario)
+
+
+def listar_carrinho(usuario):
+    chave = f"carrinho:{usuario}"
+    return sorted(redis_client.smembers(chave))
+
+
+def remover_do_carrinho(usuario, questao_id):
+    chave = f"carrinho:{usuario}"
+    redis_client.srem(chave, questao_id)
+
+    return listar_carrinho(usuario)
+
+
+def limpar_carrinho(usuario):
+    redis_client.delete(f"carrinho:{usuario}")
+
+
+===== backend/app/security.py =====
+from datetime import datetime, timedelta, timezone
+from uuid import uuid4
+import json
+
+import redis
+from fastapi import Depends, HTTPException
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from jose import JWTError, jwt
+
+from app.config import JWT_SECRET
+from app.redis_client import redis_client
+
+ALGORITHM = "HS256"
+EXPIRACAO_HORAS = 2
+bearer = HTTPBearer()
+
+
+def criar_token(usuario, perfil):
+    agora = datetime.now(timezone.utc)
+    identificador = str(uuid4())
+
+    payload = {
+        "sub": usuario,
+        "perfil": perfil,
+        "jti": identificador,
+        "iat": agora,
+        "exp": agora + timedelta(hours=EXPIRACAO_HORAS)
+    }
+
+    try:
+        redis_client.setex(
+            f"sessao:{identificador}",
+            EXPIRACAO_HORAS * 3600,
+            json.dumps({
+                "usuario": usuario,
+                "perfil": perfil
+            })
+        )
+    except redis.exceptions.RedisError:
+        raise HTTPException(
+            status_code=503,
+            detail="Serviço de sessões indisponível"
+        )
+
+    return jwt.encode(payload, JWT_SECRET, algorithm=ALGORITHM)
+
+
+def obter_usuario(
+    credenciais: HTTPAuthorizationCredentials = Depends(bearer)
+):
+    try:
+        payload = jwt.decode(
+            credenciais.credentials,
+            JWT_SECRET,
+            algorithms=[ALGORITHM]
+        )
+
+        usuario = payload.get("sub")
+        perfil = payload.get("perfil")
+        identificador = payload.get("jti")
+
+        if not usuario or perfil not in ["estudante", "professor"] or not identificador:
+            raise HTTPException(
+                status_code=401,
+                detail="Token inválido"
+            )
+
+        try:
+            sessao = redis_client.get(f"sessao:{identificador}")
+        except redis.exceptions.RedisError:
+            raise HTTPException(
+                status_code=503,
+                detail="Serviço de sessões indisponível"
+            )
+
+        if not sessao:
+            raise HTTPException(
+                status_code=401,
+                detail="Sessão inválida ou encerrada"
+            )
+
+        dados_sessao = json.loads(sessao)
+
+        if (
+            dados_sessao.get("usuario") != usuario
+            or dados_sessao.get("perfil") != perfil
+        ):
+            raise HTTPException(
+                status_code=401,
+                detail="Sessão inválida"
+            )
+
+        return {
+            "usuario": usuario,
+            "perfil": perfil,
+            "jti": identificador
+        }
+
+    except JWTError:
+        raise HTTPException(
+            status_code=401,
+            detail="Token inválido ou expirado"
+        )
+
+
+def encerrar_sessao(identificador):
+    try:
+        redis_client.delete(f"sessao:{identificador}")
+    except redis.exceptions.RedisError:
+        raise HTTPException(
+            status_code=503,
+            detail="Não foi possível encerrar a sessão"
+        )
+
+
+def exigir_professor(usuario=Depends(obter_usuario)):
+    if usuario["perfil"] != "professor":
+        raise HTTPException(
+            status_code=403,
+            detail="Acesso permitido somente a professores"
+        )
+
+    return usuario
+
+
+===== backend/app/ldap_auth.py =====
+from ldap3 import ALL, Connection, Server
+from ldap3.utils.conv import escape_filter_chars
+
+from app.config import (
+    LDAP_SERVER,
+    LDAP_BASE_DN,
+    LDAP_ADMIN_DN,
+    LDAP_ADMIN_PASSWORD
+)
+
+
+def autenticar_ldap(usuario, senha):
+    servidor = Server(
+        LDAP_SERVER,
+        get_info=ALL
+    )
+
+    administrador = None
+    conexao_usuario = None
+
+    try:
+        administrador = Connection(
+            servidor,
+            user=LDAP_ADMIN_DN,
+            password=LDAP_ADMIN_PASSWORD,
+            auto_bind=True
+        )
+
+        filtro = (
+            f"(&(objectClass=inetOrgPerson)"
+            f"(uid={escape_filter_chars(usuario)}))"
+        )
+
+        administrador.search(
+            f"ou=users,{LDAP_BASE_DN}",
+            filtro,
+            attributes=["uid"]
+        )
+
+        if len(administrador.entries) != 1:
+            return None
+
+        dn_usuario = administrador.entries[0].entry_dn
+
+        conexao_usuario = Connection(
+            servidor,
+            user=dn_usuario,
+            password=senha
+        )
+
+        if not conexao_usuario.bind():
+            return None
+
+        return obter_perfil(
+            administrador,
+            dn_usuario
+        )
+
+    except Exception:
+        return None
+
+    finally:
+        if conexao_usuario:
+            conexao_usuario.unbind()
+
+        if administrador:
+            administrador.unbind()
+
+
+def obter_perfil(conexao, dn_usuario):
+    filtro = (
+        "(&(objectClass=groupOfNames)"
+        f"(member={escape_filter_chars(dn_usuario)}))"
+    )
+
+    conexao.search(
+        f"ou=groups,{LDAP_BASE_DN}",
+        filtro,
+        attributes=["cn"]
+    )
+
+    grupos = {
+        entrada.cn.value
+        for entrada in conexao.entries
+    }
+
+    if "professores" in grupos:
+        return "professor"
+
+    if "estudantes" in grupos:
+        return "estudante"
+
+    return None
+
+
+===== backend/app/services/extractor.py =====
+import hashlib
+import io
+import re
+
+from pathlib import Path
+
+import fitz
+import pytesseract
+
+from PIL import Image
+
+from app.models.question import Question
+
+
+def gerar_id(pdf_hash, pagina, numero):
+    valor = f"{pdf_hash}:{pagina}:{numero}"
+    return hashlib.sha256(valor.encode()).hexdigest()
+
+
+def extrair_ocr(pagina):
+    imagem = pagina.get_pixmap(matrix=fitz.Matrix(2, 2))
+    arquivo = Image.open(io.BytesIO(imagem.tobytes("png")))
+
+    return pytesseract.image_to_string(arquivo, lang="por")
+
+
+def extrair_texto_pdf(caminho):
+    paginas = []
+
+    with fitz.open(caminho) as documento:
+        for numero, pagina in enumerate(documento, start=1):
+            texto = pagina.get_text("text")
+
+            if len(texto.strip()) < 30:
+                texto = extrair_ocr(pagina)
+
+            paginas.append({
+                "pagina": numero,
+                "texto": texto.strip()
+            })
+
+    return paginas
+
+
+def limpar_texto(texto):
+    texto = re.sub(
+        r"(?i)(?:ENADE|EMADE|ADE|E)\s*2025",
+        " ",
+        texto
+    )
+
+    texto = re.sub(
+        r"(?i)(?:ENADE|EMADE|ADE|E)2025",
+        " ",
+        texto
+    )
+
+    linhas = []
+
+    for linha in texto.splitlines():
+        linha = linha.strip()
+
+        if not linha:
+            continue
+
+        if re.fullmatch(r"\*R\d+\*", linha, re.IGNORECASE):
+            continue
+
+        if re.fullmatch(r"\d{1,3}", linha):
+            continue
+
+        if re.fullmatch(
+            r"(?:ENADE|EMADE|E|ADE)\d{0,4}",
+            linha,
+            re.IGNORECASE
+        ):
+            continue
+
+        if re.fullmatch(r"[ENAD]", linha, re.IGNORECASE):
+            continue
+
+        if re.fullmatch(
+            r"(?:ADMINISTRAÇÃO|ADMINISTRACAO|FORMAÇÃO GERAL|FORMACAO GERAL)",
+            linha,
+            re.IGNORECASE
+        ):
+            continue
+
+        if re.search(
+            r"R18012025|\.indb|09/10/2025|CAPA_1801_",
+            linha,
+            re.IGNORECASE
+        ):
+            continue
+
+        if linha.lower() in {
+            "área livre",
+            "area livre",
+            "rascunho"
+        }:
+            continue
+
+        linhas.append(linha)
+
+    return "\n".join(linhas).strip()
+
+
+def cortar_conteudo_discursivo(texto):
+    padroes = [
+        r"(?im)^[ \t]*QUEST[ÃA]O\s+DISCURSIVA\b",
+        r"(?im)^[ \t]*QUEST[ÕO]ES\s+DISCURSIVAS\b",
+        r"(?im)^[ \t]*QUESTIONÁRIO\s+DE\s+PERCEPÇÃO\s+DA\s+PROVA\b",
+        r"(?im)^[ \t]*AVALIAÇÃO\s+GLOBAL\s+DA\s+PROVA\b",
+        r"(?im)^[ \t]*RASCUNHO[ \t]*$"
+    ]
+
+    limites = []
+
+    for padrao in padroes:
+        ocorrencia = re.search(padrao, texto)
+
+        if ocorrencia:
+            limites.append(ocorrencia.start())
+
+    if limites:
+        texto = texto[:min(limites)]
+
+    return limpar_texto(texto)
+
+
+def dividir_questoes(paginas):
+    paginas_excluidas = set()
+
+    for pagina in paginas:
+        texto = pagina["texto"].upper()
+
+        if (
+            "AVALIAÇÃO GLOBAL DA PROVA" in texto
+            or "QUESTIONÁRIO DE PERCEPÇÃO DA PROVA" in texto
+        ):
+            paginas_excluidas.add(pagina["pagina"])
+
+    texto_completo = "\n".join(
+        f"\n__PAGINA_{pagina['pagina']}__\n{pagina['texto']}"
+        for pagina in paginas
+    )
+
+    padrao = re.compile(
+        r"(?im)^[ \t]*QUEST[ÃA]O[ \t]*(\d{1,3})[ \t]*$"
+    )
+
+    ocorrencias = list(padrao.finditer(texto_completo))
+    questoes = []
+
+    for indice, ocorrencia in enumerate(ocorrencias):
+        inicio = ocorrencia.end()
+
+        fim = (
+            ocorrencias[indice + 1].start()
+            if indice + 1 < len(ocorrencias)
+            else len(texto_completo)
+        )
+
+        marcadores = list(
+            re.finditer(
+                r"__PAGINA_(\d+)__",
+                texto_completo[:ocorrencia.start()]
+            )
+        )
+
+        pagina = (
+            int(marcadores[-1].group(1))
+            if marcadores
+            else 1
+        )
+
+        if pagina in paginas_excluidas:
+            continue
+
+        conteudo = texto_completo[inicio:fim]
+
+        conteudo = re.sub(
+            r"__PAGINA_\d+__",
+            "",
+            conteudo
+        )
+
+        conteudo = cortar_conteudo_discursivo(conteudo)
+
+        if len(conteudo) >= 30:
+            questoes.append({
+                "numero": int(ocorrencia.group(1)),
+                "pagina": pagina,
+                "texto": conteudo
+            })
+
+    return questoes
+
+
+def extrair_alternativas(texto):
+    padrao = re.compile(
+        r"(?m)(?<!\S)([A-D])[.)]?\s+(?=\S)"
+    )
+
+    ocorrencias = []
+
+    for ocorrencia in padrao.finditer(texto):
+        letra = ocorrencia.group(1) or ocorrencia.group(2)
+
+        ocorrencias.append({
+            "letra": letra,
+            "inicio": ocorrencia.start(),
+            "fim": ocorrencia.end()
+        })
+
+    alternativas = {}
+
+    for indice, ocorrencia in enumerate(ocorrencias):
+        if ocorrencia["letra"] != "A":
+            continue
+
+        selecionadas = [ocorrencia]
+        proxima_letra = "B"
+
+        for seguinte in ocorrencias[indice + 1:]:
+            if seguinte["letra"] != proxima_letra:
+                break
+
+            selecionadas.append(seguinte)
+
+            if proxima_letra == "D":
+                break
+
+            proxima_letra = chr(ord(proxima_letra) + 1)
+
+        if len(selecionadas) != 4:
+            continue
+
+        for posicao, alternativa in enumerate(selecionadas):
+            inicio = alternativa["fim"]
+
+            fim = (
+                selecionadas[posicao + 1]["inicio"]
+                if posicao + 1 < len(selecionadas)
+                else len(texto)
+            )
+
+            conteudo = limpar_texto(texto[inicio:fim])
+
+            alternativas[alternativa["letra"]] = conteudo
+
+        break
+
+    return alternativas
+
+
+def classificar_tipo(alternativas):
+    return "objetiva" if len(alternativas) == 4 else "discursiva"
+
+
+def detectar_anulacao(texto):
+    normalizado = texto.lower()
+
+    termos = [
+        "questão anulada",
+        "questao anulada",
+        "anulada"
+    ]
+
+    return any(termo in normalizado for termo in termos)
+
+
+def extrair_documentos(caminho, metadados):
+    caminho = Path(caminho)
+
+    conteudo_pdf = caminho.read_bytes()
+    pdf_hash = hashlib.sha256(conteudo_pdf).hexdigest()
+
+    paginas = extrair_texto_pdf(caminho)
+    documentos = []
+
+    questoes = dividir_questoes(paginas)
+
+    for questao in questoes:
+        numero = questao["numero"]
+        pagina = questao["pagina"]
+        enunciado = questao["texto"]
+        alternativas = extrair_alternativas(enunciado)
+
+        documento = Question(
+            id=gerar_id(pdf_hash, pagina, numero),
+            texto_base="",
+            enunciado=enunciado,
+            alternativas=alternativas,
+            gabarito=None,
+            tipo_questao=classificar_tipo(alternativas),
+            anulada=detectar_anulacao(enunciado),
+            area=metadados["area"],
+            curso=metadados["curso"],
+            ano=metadados["ano"],
+            tipo_prova=metadados["tipo_prova"],
+            objetos_conhecimento=metadados.get(
+                "objetos_conhecimento",
+                []
+            ),
+            competencias=metadados.get(
+                "competencias",
+                []
+            ),
+            formulas_latex=[],
+            diagramas_mermaid=[],
+            tabelas_markdown=[],
+            pdf_origem=caminho.name,
+            pagina_origem=pagina,
+            texto_completo=enunciado
+        )
+
+        documentos.append(documento.model_dump())
+
+    return documentos
+
+
+
+===== backend/app/services/producer.py =====
+import json
+import os
+import time
+
+from confluent_kafka import Producer
+
+from app.config import (
+    KAFKA_BOOTSTRAP_SERVERS,
+    KAFKA_QUESTION_TOPIC
+)
+
+erros_publicacao = []
+
+producer = Producer({
+    "bootstrap.servers": KAFKA_BOOTSTRAP_SERVERS,
+    "security.protocol": "SASL_PLAINTEXT",
+    "sasl.mechanism": "GSSAPI",
+    "sasl.kerberos.service.name": "kafka",
+    "sasl.kerberos.principal": os.getenv(
+        "KERBEROS_BACKEND_PRINCIPAL",
+        "backend/backend@ENADE.LOCAL"
+    ),
+    "sasl.kerberos.keytab": "/etc/security/keytabs/backend.keytab",
+    "enable.idempotence": True,
+    "acks": "all",
+    "retries": 10,
+    "max.in.flight.requests.per.connection": 5
+})
+
+
+def confirmar_entrega(erro, mensagem):
+    if erro:
+        erros_publicacao.append(str(erro))
+
+
+def publicar_questao(questao):
+    identificador = questao["id"]
+
+    valor = json.dumps(
+        questao,
+        ensure_ascii=False
+    ).encode("utf-8")
+
+    inicio = time.monotonic()
+
+    while True:
+        try:
+            producer.produce(
+                KAFKA_QUESTION_TOPIC,
+                key=identificador.encode("utf-8"),
+                value=valor,
+                on_delivery=confirmar_entrega
+            )
+
+            producer.poll(0)
+            return
+
+        except BufferError:
+            producer.poll(0.5)
+
+            if time.monotonic() - inicio > 30:
+                raise TimeoutError(
+                    "Tempo excedido ao publicar mensagem no Kafka"
+                )
+
+
+def finalizar_publicacao():
+    pendentes = producer.flush(30)
+
+    if pendentes:
+        raise TimeoutError(
+            f"{pendentes} mensagens não foram confirmadas pelo Kafka"
+        )
+
+    if erros_publicacao:
+        erros = "; ".join(erros_publicacao)
+        erros_publicacao.clear()
+
+        raise RuntimeError(
+            f"Falha na publicação Kafka: {erros}"
+        )
+
+
+===== backend/app/services/search.py =====
+import hashlib
+import json
+import time
+
+from prometheus_client import Counter, Histogram
+
+from app.elastic import elastic, INDICE
+from app.redis_client import obter_cache, salvar_cache
+
+
+CACHE_HITS = Counter(
+    "enade_cache_hits_total",
+    "Consultas atendidas pelo Redis"
+)
+
+CACHE_MISSES = Counter(
+    "enade_cache_misses_total",
+    "Consultas que precisaram do Elasticsearch"
+)
+
+SEARCH_LATENCY = Histogram(
+    "enade_search_latency_seconds",
+    "Tempo de execução das pesquisas"
+)
+
+
+def construir_consulta(
+    termo="",
+    area=None,
+    curso=None,
+    ano=None,
+    tipo_questao=None,
+    competencia=None,
+    pagina=1,
+    tamanho=10
+):
+    filtros = []
+
+    for campo, valor in [
+        ("area", area),
+        ("curso", curso),
+        ("ano", ano),
+        ("tipo_questao", tipo_questao),
+        ("competencias", competencia)
+    ]:
+        if valor is not None and valor != "":
+            filtros.append({
+                "term": {
+                    campo: valor
+                }
+            })
+
+    consulta = {
+        "bool": {
+            "filter": filtros,
+            "must": [
+                {
+                    "multi_match": {
+                        "query": termo,
+                        "fields": [
+                            "texto_base^2",
+                            "enunciado^3",
+                            "texto_completo",
+                            "alternativas.*"
+                        ]
+                    }
+                }
+            ] if termo else [
+                {
+                    "match_all": {}
+                }
+            ]
+        }
+    }
+
+    return {
+        "from": (pagina - 1) * tamanho,
+        "size": tamanho,
+        "query": consulta,
+        "highlight": {
+            "pre_tags": ["<mark>"],
+            "post_tags": ["</mark>"],
+            "fields": {
+                "enunciado": {},
+                "texto_completo": {},
+                "texto_base": {}
+            }
+        }
+    }
+
+
+def pesquisar(
+    termo="",
+    area=None,
+    curso=None,
+    ano=None,
+    tipo_questao=None,
+    competencia=None,
+    pagina=1,
+    tamanho=10,
+    perfil="estudante"
+):
+    parametros = {
+        "termo": termo,
+        "area": area or None,
+        "curso": curso or None,
+        "ano": ano,
+        "tipo_questao": tipo_questao or None,
+        "competencia": competencia or None,
+        "pagina": pagina,
+        "tamanho": tamanho
+    }
+
+    chave = "busca:" + hashlib.sha256(
+        json.dumps(
+            {
+                "parametros": parametros,
+                "perfil": perfil
+            },
+            sort_keys=True,
+            ensure_ascii=False
+        ).encode("utf-8")
+    ).hexdigest()
+
+    inicio = time.perf_counter()
+
+    try:
+        resposta = obter_cache(chave)
+
+        if resposta is None:
+            CACHE_MISSES.inc()
+
+            consulta = construir_consulta(
+                **parametros
+            )
+
+            resultado = elastic.search(
+                index=INDICE,
+                **consulta
+            )
+
+            questoes = []
+
+            for item in resultado["hits"]["hits"]:
+                questao = item["_source"].copy()
+
+                questao["id"] = item["_id"]
+
+                questao["destaques"] = item.get(
+                    "highlight",
+                    {}
+                )
+
+                questoes.append(questao)
+
+            resposta = {
+                "total": resultado["hits"]["total"]["value"],
+                "pagina": pagina,
+                "tamanho": tamanho,
+                "questoes": questoes
+            }
+
+            salvar_cache(
+                chave,
+                resposta
+            )
+
+            origem = "elasticsearch"
+
+        else:
+            CACHE_HITS.inc()
+            origem = "redis"
+
+        questoes_visiveis = []
+
+        for questao in resposta["questoes"]:
+            copia = questao.copy()
+
+            if perfil != "professor":
+                copia.pop("gabarito", None)
+
+            questoes_visiveis.append(copia)
+
+        return {
+            **resposta,
+            "questoes": questoes_visiveis,
+            "origem": origem
+        }
+
+    finally:
+        SEARCH_LATENCY.observe(
+            time.perf_counter() - inicio
+        )
+
+
+===== backend/app/routes/questions.py =====
+
+import os
+import uuid
+
+from fastapi import (
+    APIRouter,
+    Depends,
+    File,
+    Form,
+    HTTPException,
+    UploadFile
+)
+
+from app.elastic import elastic, INDICE
+from app.security import (
+    obter_usuario,
+    exigir_professor
+)
+from app.services.extractor import extrair_documentos
+from app.services.producer import (
+    finalizar_publicacao,
+    publicar_questao
+)
+from app.services.search import pesquisar
+
+
+router = APIRouter(tags=["Questões"])
+
+
+@router.post("/ingestao/pdf")
+async def enviar_pdf(
+    arquivo: UploadFile = File(...),
+    area: str = Form(...),
+    curso: str = Form(...),
+    ano: int = Form(...),
+    tipo_prova: str = Form(...),
+    usuario=Depends(exigir_professor)
+):
+    if not arquivo.filename.lower().endswith(".pdf"):
+        raise HTTPException(
+            status_code=400,
+            detail="Somente arquivos PDF são permitidos"
+        )
+
+    if tipo_prova not in ["FG", "CE"]:
+        raise HTTPException(
+            status_code=400,
+            detail="Tipo de prova inválido"
+        )
+
+    os.makedirs("/app/data/pdfs", exist_ok=True)
+
+    nome = f"{uuid.uuid4()}_{os.path.basename(arquivo.filename)}"
+    caminho = f"/app/data/pdfs/{nome}"
+
+    conteudo = await arquivo.read()
+
+    if not conteudo.startswith(b"%PDF-"):
+        raise HTTPException(
+            status_code=400,
+            detail="Arquivo PDF inválido"
+        )
+
+    with open(caminho, "wb") as destino:
+        destino.write(conteudo)
+
+    metadados = {
+        "area": area,
+        "curso": curso,
+        "ano": ano,
+        "tipo_prova": tipo_prova
+    }
+
+    try:
+        documentos = extrair_documentos(
+            caminho,
+            metadados
+        )
+
+        for documento in documentos:
+            documento["pdf_origem"] = nome
+            publicar_questao(documento)
+
+        finalizar_publicacao()
+
+        return {
+            "arquivo": nome,
+            "questoes_extraidas": len(documentos),
+            "publicadas": True
+        }
+
+    except Exception as erro:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Falha na ingestão: {erro}"
+        )
+
+
+@router.get("/questoes")
+def listar_questoes(
+    termo: str = "",
+    area: str | None = None,
+    curso: str | None = None,
+    ano: int | None = None,
+    tipo_questao: str | None = None,
+    competencia: str | None = None,
+    pagina: int = 1,
+    tamanho: int = 10,
+    usuario=Depends(obter_usuario)
+):
+    if pagina < 1 or tamanho < 1 or tamanho > 100:
+        raise HTTPException(
+            status_code=400,
+            detail="Parâmetros de paginação inválidos"
+        )
+
+    return pesquisar(
+        termo=termo,
+        area=area,
+        curso=curso,
+        ano=ano,
+        tipo_questao=tipo_questao,
+        competencia=competencia,
+        pagina=pagina,
+        tamanho=tamanho,
+        perfil=usuario["perfil"]
+    )
+
+
+@router.get("/questoes/{identificador}")
+def obter_questao(
+    identificador: str,
+    usuario=Depends(obter_usuario)
+):
+    try:
+        resultado = elastic.get(
+            index=INDICE,
+            id=identificador
+        )
+
+        questao = resultado["_source"].copy()
+
+        if usuario["perfil"] != "professor":
+            questao.pop("gabarito", None)
+
+        return questao
+
+    except Exception:
+        raise HTTPException(
+            status_code=404,
+            detail="Questão não encontrada"
+        )
+
+
+@router.get("/questoes/{identificador}/gabarito")
+def obter_gabarito(
+    identificador: str,
+    usuario=Depends(exigir_professor)
+):
+    try:
+        resultado = elastic.get(
+            index=INDICE,
+            id=identificador
+        )
+
+        return {
+            "id": identificador,
+            "gabarito": resultado["_source"].get("gabarito")
+        }
+
+    except Exception:
+        raise HTTPException(
+            status_code=404,
+            detail="Questão não encontrada"
+        )
+
+
+===== backend/app/routes/cart.py =====
+from fastapi import APIRouter, Depends
+
+from pydantic import BaseModel
+
+from app.security import obter_usuario
+from app.redis_client import (
+    adicionar_ao_carrinho,
+    listar_carrinho,
+    remover_do_carrinho,
+    limpar_carrinho
+)
+
+
+router = APIRouter(
+    prefix="/carrinho",
+    tags=["Carrinho"]
+)
+
+
+class QuestaoCarrinho(BaseModel):
+    questao_id: str
+
+
+@router.get("")
+def consultar(usuario=Depends(obter_usuario)):
+    return {
+        "questoes": listar_carrinho(usuario["usuario"])
+    }
+
+
+@router.post("")
+def adicionar(
+    dados: QuestaoCarrinho,
+    usuario=Depends(obter_usuario)
+):
+    return {
+        "questoes": adicionar_ao_carrinho(
+            usuario["usuario"],
+            dados.questao_id
+        )
+    }
+
+
+@router.delete("/{questao_id}")
+def remover(
+    questao_id: str,
+    usuario=Depends(obter_usuario)
+):
+    return {
+        "questoes": remover_do_carrinho(
+            usuario["usuario"],
+            questao_id
+        )
+    }
+
+
+@router.delete("")
+def limpar(usuario=Depends(obter_usuario)):
+    limpar_carrinho(usuario["usuario"])
+
+    return {
+        "mensagem": "Carrinho limpo"
+    }
+
+
+===== backend/app/routes/export.py =====
+from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import Response
+from pydantic import BaseModel
+
+from app.security import exigir_professor
+from app.services.export import (
+    buscar_questoes,
+    exportar_json,
+    exportar_pdf
+)
+
+
+router = APIRouter(
+    prefix="/exportacao",
+    tags=["Exportação"]
+)
+
+
+class ExportacaoRequest(BaseModel):
+    questoes: list[str]
+    formato: str
+
+
+@router.post("")
+def exportar(
+    dados: ExportacaoRequest,
+    usuario=Depends(exigir_professor)
+):
+    if not dados.questoes:
+        raise HTTPException(
+            status_code=400,
+            detail="Selecione ao menos uma questão"
+        )
+
+    if len(dados.questoes) > 100:
+        raise HTTPException(
+            status_code=400,
+            detail="Limite de 100 questões por exportação"
+        )
+
+    questoes = buscar_questoes(dados.questoes)
+
+    if not questoes:
+        raise HTTPException(
+            status_code=404,
+            detail="Nenhuma questão encontrada"
+        )
+
+    if dados.formato == "json":
+        conteudo = exportar_json(questoes)
+
+        return Response(
+            content=conteudo,
+            media_type="application/json",
+            headers={
+                "Content-Disposition": "attachment; filename=simulado.json"
+            }
+        )
+
+    if dados.formato == "pdf":
+        conteudo = exportar_pdf(questoes)
+
+        return Response(
+            content=conteudo,
+            media_type="application/pdf",
+            headers={
+                "Content-Disposition": "attachment; filename=simulado.pdf"
+            }
+        )
+
+    raise HTTPException(
+        status_code=400,
+        detail="Formato deve ser pdf ou json"
+    )
+
+
+===== backend/app/routes/analytics.py =====
+from fastapi import APIRouter, Depends
+
+from app.elastic import elastic, INDICE
+from app.security import exigir_professor
+
+
+router = APIRouter(
+    prefix="/analytics",
+    tags=["Indicadores"]
+)
+
+
+@router.get("/cursos")
+def distribuicao_cursos(
+    usuario=Depends(exigir_professor)
+):
+    resultado = elastic.search(
+        index=INDICE,
+        size=0,
+        aggs={
+            "cursos": {
+                "terms": {
+                    "field": "curso",
+                    "size": 50
+                }
+            }
+        }
+    )
+
+    return resultado["aggregations"]["cursos"]["buckets"]
+
+
+@router.get("/competencias")
+def competencias_por_ano(
+    usuario=Depends(exigir_professor)
+):
+    resultado = elastic.search(
+        index=INDICE,
+        size=0,
+        aggs={
+            "anos": {
+                "terms": {
+                    "field": "ano",
+                    "size": 30,
+                    "order": {
+                        "_key": "asc"
+                    }
+                },
+                "aggs": {
+                    "competencias": {
+                        "terms": {
+                            "field": "competencias",
+                            "size": 50
+                        }
+                    }
+                }
+            }
+        }
+    )
+
+    return resultado["aggregations"]["anos"]["buckets"]
+
+
+@router.get("/total")
+def total_documentos(
+    usuario=Depends(exigir_professor)
+):
+    resultado = elastic.count(index=INDICE)
+
+    return {
+        "total_questoes": resultado["count"]
+    }
+
+
+===== tests/test_extraction.py =====
+from app.services.extractor import (
+    dividir_questoes,
+    extrair_alternativas,
+    classificar_tipo,
+    detectar_anulacao,
+    gerar_id
+)
+
+
+def test_dividir_questoes():
+    paginas = [
+        {
+            "pagina": 1,
+            "texto": """
+QUESTÃO 1
+Primeira questão com conteúdo suficiente para o teste de extração.
+
+QUESTÃO 2
+Segunda questão com conteúdo suficiente para o teste de extração.
+"""
+        }
+    ]
+
+    resultado = dividir_questoes(paginas)
+
+    assert len(resultado) == 2
+    assert resultado[0]["numero"] == 1
+    assert resultado[1]["numero"] == 2
+    assert resultado[0]["pagina"] == 1
+    assert resultado[1]["pagina"] == 1
+
+
+def test_extrair_alternativas_em_linhas_separadas():
+    texto = """
+A Alternativa um
+B Alternativa dois
+C Alternativa três
+D Alternativa quatro
+"""
+
+    resultado = extrair_alternativas(texto)
+
+    assert len(resultado) == 4
+    assert resultado["A"] == "Alternativa um"
+    assert resultado["B"] == "Alternativa dois"
+    assert resultado["C"] == "Alternativa três"
+    assert resultado["D"] == "Alternativa quatro"
+
+
+def test_extrair_alternativas_inline():
+    texto = (
+        "Enunciado da questão com conteúdo suficiente. "
+        "A) Primeira alternativa. "
+        "B) Segunda alternativa. "
+        "C) Terceira alternativa. "
+        "D) Quarta alternativa."
+    )
+
+    resultado = extrair_alternativas(texto)
+
+    assert len(resultado) == 4
+    assert resultado["A"] == "Primeira alternativa."
+    assert resultado["B"] == "Segunda alternativa."
+    assert resultado["C"] == "Terceira alternativa."
+    assert resultado["D"] == "Quarta alternativa."
+
+
+def test_extrair_alternativas_inline_sem_pontuacao():
+    texto = (
+        "Enunciado da questão. "
+        "A Exposição temporária de máscaras africanas. "
+        "B Retorno ao Brasil do Manto Tupinambá. "
+        "C Aquisição de artefatos maias em leilão. "
+        "D Digitalização de cerâmicas em Lisboa."
+    )
+
+    resultado = extrair_alternativas(texto)
+
+    assert len(resultado) == 4
+    assert resultado["A"].startswith("Exposição temporária")
+    assert resultado["B"].startswith("Retorno ao Brasil")
+    assert resultado["C"].startswith("Aquisição")
+    assert resultado["D"].startswith("Digitalização")
+
+def test_classificar_objetiva():
+    assert classificar_tipo({
+        "A": "Um",
+        "B": "Dois",
+        "C": "Tres",
+        "D": "Quatro"
+    }) == "objetiva"
+
+
+def test_classificar_discursiva():
+    assert classificar_tipo({}) == "discursiva"
+
+
+def test_classificar_com_alternativas_incompletas():
+    assert classificar_tipo({
+        "A": "Um",
+        "B": "Dois"
+    }) == "discursiva"
+
+
+def test_detectar_anulada():
+    assert detectar_anulacao("Questão anulada")
+
+
+def test_nao_detectar_anulada():
+    assert not detectar_anulacao(
+        "Questão sobre sustentabilidade"
+    )
+
+
+def test_gerar_id_deterministico():
+    primeiro = gerar_id(
+        "hash-teste",
+        1,
+        10
+    )
+
+    segundo = gerar_id(
+        "hash-teste",
+        1,
+        10
+    )
+
+    terceiro = gerar_id(
+        "hash-teste",
+        2,
+        10
+    )
+
+    assert primeiro == segundo
+    assert primeiro != terceiro
+
+
+
+===== tests/test_security.py =====
+import pytest
+
+from fastapi import HTTPException
+
+from app.security import exigir_professor
+
+
+def test_professor_autorizado():
+    usuario = {
+        "usuario": "professor",
+        "perfil": "professor"
+    }
+
+    resultado = exigir_professor(usuario)
+
+    assert resultado == usuario
+
+
+def test_estudante_bloqueado():
+    usuario = {
+        "usuario": "estudante",
+        "perfil": "estudante"
+    }
+
+    with pytest.raises(HTTPException) as erro:
+        exigir_professor(usuario)
+
+    assert erro.value.status_code == 403
+
+
+def test_perfil_invalido_bloqueado():
+    usuario = {
+        "usuario": "visitante",
+        "perfil": "visitante"
+    }
+
+    with pytest.raises(HTTPException) as erro:
+        exigir_professor(usuario)
+
+    assert erro.value.status_code == 403
+
+
+===== tests/locustfile.py =====
+from locust import HttpUser, task, between
+
+
+class UsuarioENADE(HttpUser):
+    wait_time = between(1, 3)
+
+    token = None
+
+    def on_start(self):
+        resposta = self.client.post(
+            "/auth/login",
+            json={
+                "usuario": "estudante",
+                "senha": "estudante123"
+            }
+        )
+
+        if resposta.status_code == 200:
+            self.token = resposta.json()["access_token"]
+
+    @task(3)
+    def pesquisar_etica(self):
+        if not self.token:
+            return
+
+        self.client.get(
+            "/questoes",
+            params={
+                "termo": "ética",
+                "pagina": 1,
+                "tamanho": 10
+            },
+            headers={
+                "Authorization": f"Bearer {self.token}"
+            },
+            name="/questoes?termo=etica"
+        )
+
+    @task(1)
+    def pesquisar_sustentabilidade(self):
+        if not self.token:
+            return
+
+        self.client.get(
+            "/questoes",
+            params={
+                "termo": "sustentabilidade",
+                "pagina": 1,
+                "tamanho": 10
+            },
+            headers={
+                "Authorization": f"Bearer {self.token}"
+            },
+            name="/questoes?termo=sustentabilidade"
+        )
+
+
