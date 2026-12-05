@@ -199,46 +199,55 @@ def dividir_questoes(paginas):
 
 def extrair_alternativas(texto):
     padrao = re.compile(
-        r"(?m)^[ \t]*([A-D])[ \t]+(\S.*)$"
+        r"(?m)(?<!\S)([A-D])[.)]?\s+(?=\S)"
     )
 
-    ocorrencias = list(padrao.finditer(texto))
+    ocorrencias = []
+
+    for ocorrencia in padrao.finditer(texto):
+        letra = ocorrencia.group(1) or ocorrencia.group(2)
+
+        ocorrencias.append({
+            "letra": letra,
+            "inicio": ocorrencia.start(),
+            "fim": ocorrencia.end()
+        })
+
     alternativas = {}
 
     for indice, ocorrencia in enumerate(ocorrencias):
-        if ocorrencia.group(1) != "A":
+        if ocorrencia["letra"] != "A":
             continue
 
         selecionadas = [ocorrencia]
+        proxima_letra = "B"
 
         for seguinte in ocorrencias[indice + 1:]:
-            proxima_letra = chr(
-                ord(selecionadas[-1].group(1)) + 1
-            )
-
-            if seguinte.group(1) != proxima_letra:
+            if seguinte["letra"] != proxima_letra:
                 break
 
             selecionadas.append(seguinte)
 
-            if seguinte.group(1) == "D":
+            if proxima_letra == "D":
                 break
+
+            proxima_letra = chr(ord(proxima_letra) + 1)
 
         if len(selecionadas) != 4:
             continue
 
         for posicao, alternativa in enumerate(selecionadas):
-            inicio = alternativa.start(2)
+            inicio = alternativa["fim"]
 
             fim = (
-                selecionadas[posicao + 1].start()
+                selecionadas[posicao + 1]["inicio"]
                 if posicao + 1 < len(selecionadas)
                 else len(texto)
             )
 
             conteudo = limpar_texto(texto[inicio:fim])
 
-            alternativas[alternativa.group(1)] = conteudo
+            alternativas[alternativa["letra"]] = conteudo
 
         break
 
