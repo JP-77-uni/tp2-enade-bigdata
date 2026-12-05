@@ -13,7 +13,6 @@ RUN a2enmod proxy proxy_http headers auth_gssapi
 
 RUN printf '\nServerName elasticsearch-gateway\n' >> /etc/apache2/apache2.conf
 
-COPY config/krb5.conf /etc/krb5.conf
 COPY config/elasticsearch-gateway.conf /etc/apache2/sites-available/elasticsearch-gateway.conf
 
 RUN a2dissite 000-default \

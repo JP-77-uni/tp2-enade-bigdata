@@ -317,6 +317,7 @@ services:
       KRB5_KEYTAB: /etc/security/keytabs/backend.keytab
       KRB5CCNAME: FILE:/tmp/krb5cc_backend
       KRB5_CONFIG: /etc/krb5.conf
+      KRB5_AUTO_RENEW: "true"
     entrypoint: ["/bin/bash", "/app/client-entrypoint.sh"]
     command:
       - uvicorn
@@ -370,6 +371,7 @@ services:
       KRB5_KEYTAB: /etc/security/keytabs/worker.keytab
       KRB5CCNAME: FILE:/tmp/krb5cc_worker
       KRB5_CONFIG: /etc/krb5.conf
+      KRB5_AUTO_RENEW: "true"
     entrypoint: ["/bin/bash", "/app/client-entrypoint.sh"]
     command:
       - python
