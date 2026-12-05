@@ -6,6 +6,9 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
 node_modules/
 dist/
@@ -25,9 +28,23 @@ reports/metrics/*
 *.crt
 *.p12
 *.jks
-.DS_Store
+*.ccache
+krb5cc_*
 
 infrastructure/kerberos/keytabs/*
 !infrastructure/kerberos/keytabs/.gitkeep
-*.ccache
-krb5cc_*
+
+backup-kafka-kerberos/
+backup-kerberos-kdc/
+backups/
+docker-compose.yml.backup-*
+backend/app/services/*.backup-*
+infrastructure/kerberos/config/*.backup
+
+/amostra_*.json
+/kafka_data/
+/data/kafka/
+/data/kerberos/
+
+.DS_Store
+Thumbs.db

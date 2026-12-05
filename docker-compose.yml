@@ -10,9 +10,11 @@ services:
       KERBEROS_REALM: ${KERBEROS_REALM:-ENADE.LOCAL}
     volumes:
       - kerberos_data:/var/lib/krb5kdc
-      - ./infrastructure/kerberos/keytabs:/shared/keytabs
+      - kerberos_keytabs:/shared/keytabs
     healthcheck:
-      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/88'"]
+      test:
+        - CMD-SHELL
+        - bash -c '</dev/tcp/127.0.0.1/88' && test -s /shared/keytabs/kafka.keytab && test -s /shared/keytabs/backend.keytab && test -s /shared/keytabs/worker.keytab && test -s /shared/keytabs/kafka-init.keytab && test -s /shared/keytabs/elasticsearch-gateway.keytab
       interval: 10s
       timeout: 5s
       retries: 15
@@ -20,21 +22,102 @@ services:
     restart: unless-stopped
 
   kafka-keytab-init:
-    image: apache/kafka:3.9.1
+    image: alpine:3.20
     container_name: enade-kafka-keytab-init
     user: "0:0"
-    entrypoint: ["/bin/bash", "-lc"]
+    entrypoint: ["/bin/sh", "-c"]
     command:
       - |
-        set -e
-        mkdir -p /target
+        set -eu
+        test -s /source/kafka.keytab
         cp /source/kafka.keytab /target/kafka.keytab
         chown 1000:1000 /target/kafka.keytab
         chmod 400 /target/kafka.keytab
-        ls -l /target/kafka.keytab
     volumes:
-      - ./infrastructure/kerberos/keytabs/kafka.keytab:/source/kafka.keytab:ro
+      - kerberos_keytabs:/source:ro
       - kafka_keytab_data:/target
+    depends_on:
+      kerberos:
+        condition: service_healthy
+    restart: "no"
+
+  kafka-init-keytab-init:
+    image: alpine:3.20
+    container_name: enade-kafka-init-keytab-init
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -eu
+        test -s /source/kafka-init.keytab
+        cp /source/kafka-init.keytab /target/kafka-init.keytab
+        chmod 400 /target/kafka-init.keytab
+    volumes:
+      - kerberos_keytabs:/source:ro
+      - kafka_init_keytab_data:/target
+    depends_on:
+      kerberos:
+        condition: service_healthy
+    restart: "no"
+
+  backend-keytab-init:
+    image: alpine:3.20
+    container_name: enade-backend-keytab-init
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -eu
+        test -s /source/backend.keytab
+        cp /source/backend.keytab /target/backend.keytab
+        chown 0:0 /target/backend.keytab
+        chmod 400 /target/backend.keytab
+    volumes:
+      - kerberos_keytabs:/source:ro
+      - backend_keytab_data:/target
+    depends_on:
+      kerberos:
+        condition: service_healthy
+    restart: "no"
+
+  worker-keytab-init:
+    image: alpine:3.20
+    container_name: enade-worker-keytab-init
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -eu
+        test -s /source/worker.keytab
+        cp /source/worker.keytab /target/worker.keytab
+        chown 0:0 /target/worker.keytab
+        chmod 400 /target/worker.keytab
+    volumes:
+      - kerberos_keytabs:/source:ro
+      - worker_keytab_data:/target
+    depends_on:
+      kerberos:
+        condition: service_healthy
+    restart: "no"
+
+  elasticsearch-gateway-keytab-init:
+    image: alpine:3.20
+    container_name: enade-elasticsearch-gateway-keytab-init
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -eu
+        test -s /source/elasticsearch-gateway.keytab
+        cp /source/elasticsearch-gateway.keytab /target/elasticsearch-gateway.keytab
+        chown 0:33 /target/elasticsearch-gateway.keytab
+        chmod 440 /target/elasticsearch-gateway.keytab
+    volumes:
+      - kerberos_keytabs:/source:ro
+      - gateway_keytab_data:/target
+    depends_on:
+      kerberos:
+        condition: service_healthy
     restart: "no"
 
   kafka:
@@ -42,7 +125,7 @@ services:
     container_name: enade-kafka
     hostname: kafka
     ports:
-      - "9092:9092"
+      - "${KAFKA_PORT:-9092}:9092"
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
@@ -73,7 +156,9 @@ services:
       kafka-keytab-init:
         condition: service_completed_successfully
     healthcheck:
-      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/9092'"]
+      test:
+        - CMD-SHELL
+        - bash -c '</dev/tcp/127.0.0.1/9092'
       interval: 15s
       timeout: 10s
       retries: 10
@@ -86,23 +171,28 @@ services:
     container_name: enade-kafka-init
     working_dir: /app
     entrypoint: ["/bin/bash", "/app/client-entrypoint.sh"]
-    command: ["python", "-u", "/app/init-topics.py"]
+    command:
+      - python
+      - -u
+      - /app/init-topics.py
     environment:
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
-      KERBEROS_KAFKA_INIT_PRINCIPAL: kafka-init/kafka-init@ENADE.LOCAL
-      KRB5_PRINCIPAL: kafka-init/kafka-init@ENADE.LOCAL
+      KERBEROS_KAFKA_INIT_PRINCIPAL: ${KERBEROS_KAFKA_INIT_PRINCIPAL:-kafka-init/kafka-init@ENADE.LOCAL}
+      KRB5_PRINCIPAL: ${KERBEROS_KAFKA_INIT_PRINCIPAL:-kafka-init/kafka-init@ENADE.LOCAL}
       KRB5_KEYTAB: /etc/security/keytabs/kafka-init.keytab
       KRB5CCNAME: FILE:/tmp/krb5cc_kafka_init
       KRB5_CONFIG: /etc/krb5.conf
     volumes:
       - ./infrastructure/kerberos/client-entrypoint.sh:/app/client-entrypoint.sh:ro
       - ./infrastructure/kerberos/config/krb5.conf:/etc/krb5.conf:ro
-      - ./infrastructure/kerberos/keytabs/kafka-init.keytab:/etc/security/keytabs/kafka-init.keytab:ro
+      - kafka_init_keytab_data:/etc/security/keytabs:ro
     depends_on:
       kerberos:
         condition: service_healthy
       kafka:
         condition: service_healthy
+      kafka-init-keytab-init:
+        condition: service_completed_successfully
     restart: "no"
 
   elasticsearch:
@@ -112,34 +202,19 @@ services:
       discovery.type: single-node
       xpack.security.enabled: "false"
       ES_JAVA_OPTS: "-Xms1g -Xmx1g"
-    ports:
-      - "9200:9200"
+    expose:
+      - "9200"
     volumes:
       - elastic_data:/usr/share/elasticsearch/data
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://localhost:9200/_cluster/health"]
+      test:
+        - CMD-SHELL
+        - curl -fsS http://localhost:9200/_cluster/health
       interval: 15s
       timeout: 10s
       retries: 15
+      start_period: 30s
     restart: unless-stopped
-
-  elasticsearch-gateway-keytab-init:
-    image: alpine:3.20
-    container_name: enade-elasticsearch-gateway-keytab-init
-    user: "0:0"
-    entrypoint: ["/bin/sh", "-c"]
-    command:
-      - |
-        set -e
-        mkdir -p /target
-        cp /source/elasticsearch-gateway.keytab /target/elasticsearch-gateway.keytab
-        chown 0:33 /target/elasticsearch-gateway.keytab
-        chmod 440 /target/elasticsearch-gateway.keytab
-        ls -l /target/elasticsearch-gateway.keytab
-    volumes:
-      - ./infrastructure/kerberos/keytabs/elasticsearch-gateway.keytab:/source/elasticsearch-gateway.keytab:ro
-      - gateway_keytab_data:/target
-    restart: "no"
 
   elasticsearch-gateway:
     build:
@@ -157,7 +232,9 @@ services:
       elasticsearch-gateway-keytab-init:
         condition: service_completed_successfully
     healthcheck:
-      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/8080'"]
+      test:
+        - CMD-SHELL
+        - bash -c '</dev/tcp/127.0.0.1/8080'
       interval: 10s
       timeout: 5s
       retries: 15
@@ -169,11 +246,14 @@ services:
     container_name: enade-redis
     command: redis-server --appendonly yes
     ports:
-      - "6379:6379"
+      - "${REDIS_PORT:-6379}:6379"
     volumes:
       - redis_data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test:
+        - CMD
+        - redis-cli
+        - ping
       interval: 10s
       timeout: 5s
       retries: 10
@@ -193,13 +273,34 @@ services:
     healthcheck:
       test:
         - CMD-SHELL
-        - 'ldapwhoami -x -H ldap://localhost -D "cn=admin,dc=enade,dc=local" -w "$$LDAP_ADMIN_PASSWORD" >/dev/null 2>&1'
+        - ldapwhoami -x -H ldap://localhost -D "cn=admin,dc=enade,dc=local" -w "$$LDAP_ADMIN_PASSWORD" >/dev/null 2>&1
       interval: 10s
       timeout: 5s
       retries: 15
+      start_period: 20s
     ports:
-      - "389:389"
+      - "${LDAP_PORT:-389}:389"
     restart: unless-stopped
+
+  ldap-seed:
+    image: alpine:3.20
+    container_name: enade-ldap-seed
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - apk add --no-cache openldap-clients coreutils && exec /bin/sh /scripts/seed.sh
+    environment:
+      LDAP_SERVER: ldap://openldap:389
+      LDAP_ADMIN_DN: ${LDAP_ADMIN_DN:-cn=admin,dc=enade,dc=local}
+      LDAP_ADMIN_PASSWORD: ${LDAP_ADMIN_PASSWORD:?Defina LDAP_ADMIN_PASSWORD no arquivo .env}
+      LDAP_STUDENT_PASSWORD: ${LDAP_STUDENT_PASSWORD:?Defina LDAP_STUDENT_PASSWORD no arquivo .env}
+      LDAP_TEACHER_PASSWORD: ${LDAP_TEACHER_PASSWORD:?Defina LDAP_TEACHER_PASSWORD no arquivo .env}
+    volumes:
+      - ./infrastructure/ldap/seed.sh:/scripts/seed.sh:ro
+      - ./infrastructure/ldap/users.ldif:/scripts/users.ldif:ro
+    depends_on:
+      openldap:
+        condition: service_healthy
+    restart: "no"
 
   backend:
     build:
@@ -211,22 +312,28 @@ services:
     environment:
       PYTHONPATH: /app
       ELASTICSEARCH_URL: http://elasticsearch-gateway:8080
-      KERBEROS_BACKEND_PRINCIPAL: backend/backend@ENADE.LOCAL
-      KRB5_PRINCIPAL: backend/backend@ENADE.LOCAL
+      KERBEROS_BACKEND_PRINCIPAL: ${KERBEROS_BACKEND_PRINCIPAL:-backend/backend@ENADE.LOCAL}
+      KRB5_PRINCIPAL: ${KERBEROS_BACKEND_PRINCIPAL:-backend/backend@ENADE.LOCAL}
       KRB5_KEYTAB: /etc/security/keytabs/backend.keytab
       KRB5CCNAME: FILE:/tmp/krb5cc_backend
       KRB5_CONFIG: /etc/krb5.conf
     entrypoint: ["/bin/bash", "/app/client-entrypoint.sh"]
-    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    command:
+      - uvicorn
+      - app.main:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
     ports:
-      - "8001:8000"
+      - "${API_PORT:-8001}:8000"
     volumes:
       - ./data:/app/data
       - ./tests:/app/tests:ro
       - ./infrastructure/kerberos/client-entrypoint.sh:/app/client-entrypoint.sh:ro
       - ./infrastructure/kerberos/elastic_auth.py:/app/elastic_auth.py:ro
       - ./infrastructure/kerberos/config/krb5.conf:/etc/krb5.conf:ro
-      - ./infrastructure/kerberos/keytabs/backend.keytab:/etc/security/keytabs/backend.keytab:ro
+      - backend_keytab_data:/etc/security/keytabs:ro
     depends_on:
       kerberos:
         condition: service_healthy
@@ -234,10 +341,20 @@ services:
         condition: service_completed_successfully
       elasticsearch-gateway:
         condition: service_healthy
+      backend-keytab-init:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
-      openldap:
-        condition: service_healthy
+      ldap-seed:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -fsS http://localhost:8000/health
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
     restart: unless-stopped
 
   worker:
@@ -248,18 +365,21 @@ services:
       - .env
     environment:
       ELASTICSEARCH_URL: http://elasticsearch-gateway:8080
-      KERBEROS_WORKER_PRINCIPAL: worker/worker@ENADE.LOCAL
-      KRB5_PRINCIPAL: worker/worker@ENADE.LOCAL
+      KERBEROS_WORKER_PRINCIPAL: ${KERBEROS_WORKER_PRINCIPAL:-worker/worker@ENADE.LOCAL}
+      KRB5_PRINCIPAL: ${KERBEROS_WORKER_PRINCIPAL:-worker/worker@ENADE.LOCAL}
       KRB5_KEYTAB: /etc/security/keytabs/worker.keytab
       KRB5CCNAME: FILE:/tmp/krb5cc_worker
       KRB5_CONFIG: /etc/krb5.conf
     entrypoint: ["/bin/bash", "/app/client-entrypoint.sh"]
-    command: ["python", "-u", "consumer.py"]
+    command:
+      - python
+      - -u
+      - consumer.py
     volumes:
       - ./infrastructure/kerberos/client-entrypoint.sh:/app/client-entrypoint.sh:ro
       - ./infrastructure/kerberos/elastic_auth.py:/app/elastic_auth.py:ro
       - ./infrastructure/kerberos/config/krb5.conf:/etc/krb5.conf:ro
-      - ./infrastructure/kerberos/keytabs/worker.keytab:/etc/security/keytabs/worker.keytab:ro
+      - worker_keytab_data:/etc/security/keytabs:ro
     depends_on:
       kerberos:
         condition: service_healthy
@@ -267,6 +387,8 @@ services:
         condition: service_completed_successfully
       elasticsearch-gateway:
         condition: service_healthy
+      worker-keytab-init:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
     restart: unless-stopped
@@ -274,21 +396,33 @@ services:
   frontend:
     build:
       context: ./frontend
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8001}
     container_name: enade-frontend
     ports:
-      - "5174:80"
+      - "${FRONTEND_PORT:-5174}:80"
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - wget -q -O /dev/null http://localhost/ || exit 1
+      interval: 15s
+      timeout: 5s
+      retries: 10
     restart: unless-stopped
 
 volumes:
-  kafka_data:
+  kerberos_data:
+  kerberos_keytabs:
   kafka_keytab_data:
+  kafka_init_keytab_data:
+  backend_keytab_data:
+  worker_keytab_data:
   gateway_keytab_data:
+  kafka_data:
   elastic_data:
   redis_data:
   ldap_data:
   ldap_config:
-  kerberos_data:
-    external: true
-    name: enade_kerberos_test_data

@@ -1,4 +1,3 @@
-
 dn: ou=users,dc=enade,dc=local
 objectClass: organizationalUnit
 ou: users
@@ -12,14 +11,12 @@ objectClass: inetOrgPerson
 cn: Estudante ENADE
 sn: Estudante
 uid: estudante
-userPassword: estudante123
 
 dn: uid=professor,ou=users,dc=enade,dc=local
 objectClass: inetOrgPerson
 cn: Professor ENADE
 sn: Professor
 uid: professor
-userPassword: professor123
 
 dn: cn=estudantes,ou=groups,dc=enade,dc=local
 objectClass: groupOfNames
